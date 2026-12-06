@@ -303,6 +303,7 @@ namespace _4RTools.Tests
                 Assert.Single(voterForm.Controls.Find("chkVoteReminder", true));
                 Assert.Single(voterForm.Controls.Find("chkVoteSound", true));
 
+                voterForm.Show();
                 DataGridView grid = Assert.IsType<DataGridView>(Assert.Single(voterForm.Controls.Find("dgvVoterAccounts", true)));
                 Control sideCard = Assert.Single(voterForm.Controls.Find("cardVoterSchedule", true));
                 Assert.Equal(ScrollBars.Vertical, grid.ScrollBars);
