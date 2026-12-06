@@ -48,8 +48,8 @@ namespace _4RTools.Forms
 
             this.regularFont = FontManager.Get(8.5F, FontStyle.Regular);
             this.boldFont = FontManager.Get(8.5F, FontStyle.Bold);
-            this.smallFont = FontManager.Get(7.8F, FontStyle.Regular);
-            this.smallBoldFont = FontManager.Get(7.8F, FontStyle.Bold);
+            this.smallFont = FontManager.Get(8F, FontStyle.Regular);
+            this.smallBoldFont = FontManager.Get(8F, FontStyle.Bold);
 
             this.aiToolTip = FormUtils.CreateHelpToolTip();
 

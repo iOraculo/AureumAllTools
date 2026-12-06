@@ -771,14 +771,6 @@ namespace _4RTools.Forms
                     this.shellToolTip.Dispose();
                     this.shellToolTip = null;
                 }
-                if (this.btnStartAll != null && this.btnStartAll.Font != null)
-                {
-                    this.btnStartAll.Font.Dispose();
-                }
-                if (this.btnStopAll != null && this.btnStopAll.Font != null)
-                {
-                    this.btnStopAll.Font.Dispose();
-                }
             }
 
             base.Dispose(disposing);
