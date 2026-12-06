@@ -1257,7 +1257,7 @@ namespace _4RTools.Forms
                 List<int> currentCandidates = new List<int>();
                 int hpAddr = client.CurrentHpAddress;
 
-                Action populateCandidates = delegate
+                System.Action populateCandidates = delegate
                 {
                     lstCandidates.Items.Clear();
                     int limit = Math.Min(120, currentCandidates.Count);
@@ -1335,7 +1335,7 @@ namespace _4RTools.Forms
 
                 btnRefreshVals.Click += delegate { populateCandidates(); };
 
-                Action applyChosen = delegate
+                System.Action applyChosen = delegate
                 {
                     int idx = lstCandidates.SelectedIndex;
                     if (idx < 0 || idx >= currentCandidates.Count) return;
