@@ -371,6 +371,17 @@ namespace _4RTools.Tests
                 Assert.Equal("AureumFarm", c.Controls.Find("nav_aureum_farm", true)[0].Text);
                 Assert.Single(c.Controls.Find("nav_aureum_ai", true));
                 Assert.Single(c.Controls.Find("nav_aureum_voter", true));
+
+                Control sectionHost = Assert.Single(c.Controls.Find("sectionHostPanel", true));
+                Assert.True(sectionHost.Controls.Count >= 14);
+                foreach (Control child in sectionHost.Controls)
+                {
+                    if (child is Form)
+                    {
+                        Assert.True(child.Width >= 616, child.GetType().Name + " width too narrow: " + child.Width);
+                        Assert.True(child.Height >= 320, child.GetType().Name + " height too short: " + child.Height);
+                    }
+                }
             }
         }
 

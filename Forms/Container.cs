@@ -2003,10 +2003,11 @@ namespace _4RTools.Forms
             }
             else
             {
+                int targetW = Math.Min(this.sectionHostPanel.Width, 624);
+                int targetH = this.sectionHostPanel.Height;
                 frm.Dock = DockStyle.None;
-                frm.Location = new Point(
-                    Math.Max(0, (this.sectionHostPanel.Width - frm.Width) / 2),
-                    Math.Max(0, (this.sectionHostPanel.Height - frm.Height) / 2));
+                frm.Size = new Size(targetW, targetH);
+                frm.Location = new Point(Math.Max(0, (this.sectionHostPanel.Width - targetW) / 2), 0);
             }
             this.sectionHostPanel.Controls.Add(frm);
             this.sectionForms[sectionKey] = frm;

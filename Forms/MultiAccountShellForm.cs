@@ -58,7 +58,7 @@ namespace _4RTools.Forms
                 this.DoubleBuffered = true;
                 this.ResizeRedraw = true;
                 this.Cursor = Cursors.Hand;
-                this.Size = new Size(220, 32);
+                this.Size = new Size(248, 32);
             }
 
             public void ApplyTheme(bool darkMode)
@@ -221,7 +221,7 @@ namespace _4RTools.Forms
                 int capturedIndex = i;
                 AccountTabButton btn = new AccountTabButton(i)
                 {
-                    Location = new Point(8 + (i * 226), 4),
+                    Location = new Point(8 + (i * 254), 4),
                     Name = "btnAccountTab" + (i + 1)
                 };
                 btn.Click += (s, e) => SelectAccountTab(capturedIndex);

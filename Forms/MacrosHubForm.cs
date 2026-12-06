@@ -72,6 +72,7 @@ namespace _4RTools.Forms
 
             this.contentHostPanel = new Panel
             {
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 Location = new Point(0, 35),
                 Name = "macrosContentHostPanel",
                 Size = new Size(616, 254)
