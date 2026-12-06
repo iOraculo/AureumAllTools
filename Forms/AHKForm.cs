@@ -51,54 +51,54 @@ namespace _4RTools.Forms
                 {
                     if (keyRows[r][c] != null)
                     {
-                        keyRows[r][c].Location = new Point(15 + (c * 48), rowTops[r]);
+                        keyRows[r][c].Location = new Point(16 + (c * 56), rowTops[r]);
                     }
                 }
             }
 
             this.panel4.Location = new Point(14, 30);
-            this.panel4.Size = new Size(430, 1);
+            this.panel4.Size = new Size(504, 1);
             this.panel2.Location = new Point(14, 61);
-            this.panel2.Size = new Size(430, 1);
+            this.panel2.Size = new Size(504, 1);
 
-            // Align Example card and Clear button flush with the bottom cards' right edge (x = 602).
-            this.groupBox3.Location = new Point(456, 8);
-            this.groupBox3.Size = new Size(146, 102);
-            this.cbWithClick.Location = new Point(10, 22);
-            this.cbWithNoClick.Location = new Point(10, 48);
-            this.cbDeactivated.Location = new Point(10, 74);
+            // Align Example card and Clear button flush with the bottom cards' right edge (x = 696).
+            this.groupBox3.Location = new Point(536, 8);
+            this.groupBox3.Size = new Size(160, 106);
+            this.cbWithClick.Location = new Point(12, 22);
+            this.cbWithNoClick.Location = new Point(12, 48);
+            this.cbDeactivated.Location = new Point(12, 74);
             if (this.btnClearAllKeys != null)
             {
-                this.btnClearAllKeys.Location = new Point(456, 114);
-                this.btnClearAllKeys.Size = new Size(146, 26);
+                this.btnClearAllKeys.Location = new Point(536, 118);
+                this.btnClearAllKeys.Size = new Size(160, 27);
             }
 
             // Compact Spammer Configuration card so Action Priority sits in its own unified card right below.
-            this.groupAhkConfig.Location = new Point(14, 146);
-            this.groupAhkConfig.Size = new Size(588, 63);
+            this.groupAhkConfig.Location = new Point(10, 152);
+            this.groupAhkConfig.Size = new Size(686, 68);
 
-            this.ahkCompatibility.Location = new Point(14, 19);
-            this.ahkSpeedBoost.Location = new Point(14, 39);
+            this.ahkCompatibility.Location = new Point(14, 20);
+            this.ahkSpeedBoost.Location = new Point(14, 42);
 
-            this.groupBox4.Location = new Point(150, 12);
-            this.groupBox4.Size = new Size(266, 44);
-            this.chkMouseFlick.Location = new Point(162, 28);
-            this.pbUpAndDownArrow.Location = new Point(256, 28);
-            this.chkNoShift.Location = new Point(290, 28);
-            this.pictureBox1.Location = new Point(372, 26);
+            this.groupBox4.Location = new Point(182, 13);
+            this.groupBox4.Size = new Size(318, 46);
+            this.chkMouseFlick.Location = new Point(196, 30);
+            this.pbUpAndDownArrow.Location = new Point(304, 30);
+            this.chkNoShift.Location = new Point(342, 30);
+            this.pictureBox1.Location = new Point(440, 28);
 
-            this.groupBox2.Location = new Point(426, 12);
-            this.groupBox2.Size = new Size(150, 44);
-            this.txtSpammerDelay.Location = new Point(14, 16);
-            this.txtSpammerDelay.Size = new Size(64, 23);
-            this.label1.Location = new Point(82, 19);
+            this.groupBox2.Location = new Point(512, 13);
+            this.groupBox2.Size = new Size(162, 46);
+            this.txtSpammerDelay.Location = new Point(16, 17);
+            this.txtSpammerDelay.Size = new Size(68, 23);
+            this.label1.Location = new Point(90, 20);
 
             // Unified Action Priority card: groups player-input pause control and priority hierarchy tightly together.
             this.gbPlayerPriority = new GroupBox
             {
-                Location = new Point(14, 213),
+                Location = new Point(10, 226),
                 Name = "gbPlayerPriority",
-                Size = new Size(588, 64),
+                Size = new Size(686, 70),
                 TabStop = false,
                 Text = "Action Priority"
             };

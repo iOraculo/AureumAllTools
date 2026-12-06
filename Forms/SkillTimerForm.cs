@@ -11,13 +11,13 @@ namespace _4RTools.Forms
     {
         public const int TOTAL_TIMER_SLOTS = 6;
 
-        private const int CARD_WIDTH = 186;
-        private const int CARD_HEIGHT = 126;
+        private const int CARD_WIDTH = 220;
+        private const int CARD_HEIGHT = 138;
         private const int COLS_PER_ROW = 3;
         private const int GRID_START_X = 12;
-        private const int GRID_START_Y = 10;
-        private const int COL_STEP_X = 196;
-        private const int ROW_STEP_Y = 136;
+        private const int GRID_START_Y = 12;
+        private const int COL_STEP_X = 232;
+        private const int ROW_STEP_Y = 150;
 
         private sealed class TimerSlotUi
         {
@@ -53,7 +53,7 @@ namespace _4RTools.Forms
                 this.Controls.Clear();
                 this.AutoScroll = true;
                 this.timerToolTip = FormUtils.CreateHelpToolTip(this.components);
-                this.labelFont = FontManager.Regular(8.5F);
+                this.labelFont = FontManager.Regular(9F);
                 this.inputFont = FontManager.Regular(10F);
 
                 for (int i = 0; i < TOTAL_TIMER_SLOTS; i++)
@@ -137,9 +137,9 @@ namespace _4RTools.Forms
             {
                 AutoSize = false,
                 Font = this.labelFont,
-                Location = new Point(4, 26),
+                Location = new Point(6, 28),
                 Name = "lblAutoRefreshDelay" + slotNumber,
-                Size = new Size(52, 19),
+                Size = new Size(58, 20),
                 Text = "Delay",
                 TextAlign = ContentAlignment.MiddleRight
             };
@@ -147,11 +147,11 @@ namespace _4RTools.Forms
             NumericUpDown delayBox = new NumericUpDown
             {
                 Font = this.inputFont,
-                Location = new Point(60, 24),
+                Location = new Point(68, 25),
                 Maximum = new decimal(new int[] { 10000, 0, 0, 0 }),
                 Minimum = 0,
                 Name = slotNumber == 1 ? "txtAutoRefreshDelay" : "txtAutoRefreshDelay" + slotNumber,
-                Size = new Size(58, 23),
+                Size = new Size(72, 23),
                 Value = 5
             };
             delayBox.ValueChanged += (s, e) => OnTimerDelayChanged(delayBox, GetSpammer(slotNumber));
@@ -160,7 +160,7 @@ namespace _4RTools.Forms
             {
                 AutoSize = true,
                 Font = this.labelFont,
-                Location = new Point(122, 28),
+                Location = new Point(146, 29),
                 Name = "lblAutoRefreshSec" + slotNumber,
                 Text = "sec"
             };
@@ -169,9 +169,9 @@ namespace _4RTools.Forms
             {
                 AutoSize = false,
                 Font = this.labelFont,
-                Location = new Point(4, 56),
+                Location = new Point(6, 60),
                 Name = "lblAutoRefreshKey" + slotNumber,
-                Size = new Size(52, 19),
+                Size = new Size(58, 20),
                 Text = "Key",
                 TextAlign = ContentAlignment.MiddleRight
             };
@@ -179,9 +179,9 @@ namespace _4RTools.Forms
             TextBox keyBox = new TextBox
             {
                 Font = this.inputFont,
-                Location = new Point(60, 54),
+                Location = new Point(68, 57),
                 Name = slotNumber == 1 ? "txtSkillTimerKey" : "txtSkillTimerKey" + slotNumber,
-                Size = new Size(58, 23),
+                Size = new Size(72, 23),
                 Text = Key.None.ToString()
             };
             keyBox.KeyDown += new System.Windows.Forms.KeyEventHandler(FormUtils.OnKeyDown);
@@ -191,9 +191,9 @@ namespace _4RTools.Forms
             Button btnClear = new Button
             {
                 Cursor = System.Windows.Forms.Cursors.Hand,
-                Location = new Point(10, 89),
+                Location = new Point(12, 96),
                 Name = "btnClearTimer" + slotNumber,
-                Size = new Size(slotNumber == 1 ? 166 : 66, 25),
+                Size = new Size(slotNumber == 1 ? 196 : 82, 27),
                 Text = "Clear",
                 UseVisualStyleBackColor = true
             };
@@ -215,9 +215,9 @@ namespace _4RTools.Forms
                 Button btnRemove = new Button
                 {
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(82, 89),
+                    Location = new Point(100, 96),
                     Name = "btnRemoveTimer" + slotNumber,
-                    Size = new Size(94, 25),
+                    Size = new Size(108, 27),
                     Text = "Remove Timer",
                     UseVisualStyleBackColor = true
                 };

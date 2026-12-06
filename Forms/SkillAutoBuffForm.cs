@@ -85,9 +85,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 FormattingEnabled = true,
-                Location = new Point(58, 8),
+                Location = new Point(62, 8),
                 Name = "cbSkillClassFilter",
-                Size = new Size(156, 23),
+                Size = new Size(164, 23),
                 Tag = FormUtils.SKIP_RESET_TAG
             };
             this.cbClassFilter.SelectedIndexChanged += OnClassFilterChanged;
@@ -95,15 +95,15 @@ namespace _4RTools.Forms
             this.lblSearch = new Label
             {
                 AutoSize = true,
-                Location = new Point(222, 12),
+                Location = new Point(236, 12),
                 Name = "lblSkillSearch",
                 Text = "Filter:"
             };
 
             this.txtSearch = new TextBox
             {
-                Location = new Point(270, 9),
-                Size = new Size(134, 22),
+                Location = new Point(284, 9),
+                Size = new Size(168, 22),
                 Name = "txtSkillSearch",
                 Tag = FormUtils.SKIP_RESET_TAG
             };
@@ -112,15 +112,15 @@ namespace _4RTools.Forms
             this.lblMinSp = new Label
             {
                 AutoSize = true,
-                Location = new Point(412, 12),
+                Location = new Point(460, 12),
                 Name = "lblSkillMinSp",
                 Text = "SP%:"
             };
 
             this.numMinSp = new NumericUpDown
             {
-                Location = new Point(450, 9),
-                Size = new Size(46, 22),
+                Location = new Point(500, 9),
+                Size = new Size(50, 22),
                 Minimum = 0,
                 Maximum = 99,
                 Name = "numSkillMinSp",
@@ -131,15 +131,15 @@ namespace _4RTools.Forms
             this.lblCooldown = new Label
             {
                 AutoSize = true,
-                Location = new Point(504, 12),
+                Location = new Point(558, 12),
                 Name = "lblSkillCooldown",
                 Text = "CD:"
             };
 
             this.numCooldown = new NumericUpDown
             {
-                Location = new Point(534, 9),
-                Size = new Size(58, 22),
+                Location = new Point(590, 9),
+                Size = new Size(92, 22),
                 Minimum = 0,
                 Maximum = 30000,
                 Increment = 250,
@@ -166,7 +166,7 @@ namespace _4RTools.Forms
             {
                 AutoSize = true,
                 Cursor = Cursors.Hand,
-                Location = new Point(152, 39),
+                Location = new Point(176, 39),
                 Name = "cbSkillPauseWhenSitting",
                 Text = "Pause when sitting",
                 Checked = true,
@@ -179,7 +179,7 @@ namespace _4RTools.Forms
             {
                 AutoSize = true,
                 Cursor = Cursors.Hand,
-                Location = new Point(288, 39),
+                Location = new Point(342, 39),
                 Name = "cbAutoSelfClick",
                 Text = "Auto-click self (target)",
                 Checked = true,
@@ -190,8 +190,8 @@ namespace _4RTools.Forms
 
             this.btnClearSkills = new Button
             {
-                Location = new Point(474, 35),
-                Size = new Size(118, 25),
+                Location = new Point(550, 35),
+                Size = new Size(132, 26),
                 Name = "btnClearSkills",
                 Text = "Clear Skills",
                 UseVisualStyleBackColor = true

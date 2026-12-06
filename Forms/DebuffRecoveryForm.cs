@@ -61,7 +61,7 @@ namespace _4RTools.Forms
             this.DebuffRecoveryGP.Controls.Clear();
             this.DebuffRecoveryGP.AutoSize = false;
             this.DebuffRecoveryGP.Location = new Point(10, 8);
-            this.DebuffRecoveryGP.Size = new Size(548, panaceaHeight);
+            this.DebuffRecoveryGP.Size = new Size(672, panaceaHeight);
             this.DebuffRecoveryGP.Text = "Panacea / Royal Jelly (Consumable Cure)";
 
             this.pictureBox1.Location = new Point(12, 18);
@@ -69,23 +69,23 @@ namespace _4RTools.Forms
             this.pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
 
             this.label1.AutoSize = true;
-            this.label1.Font = FontManager.Regular(8.5F);
+            this.label1.Font = FontManager.Regular(9F);
             this.label1.Location = new Point(38, 21);
             this.label1.Text = "Single key (all 6):";
 
-            this.txtStatusKey.Font = FontManager.Regular(8.5F);
-            this.txtStatusKey.Location = new Point(198, 19);
-            this.txtStatusKey.Size = new Size(58, 20);
+            this.txtStatusKey.Font = FontManager.Regular(9F);
+            this.txtStatusKey.Location = new Point(204, 19);
+            this.txtStatusKey.Size = new Size(62, 20);
             this.txtStatusKey.Text = Key.None.ToString();
 
             this.lblCurableHint = new Label
             {
                 AutoEllipsis = true,
                 AutoSize = false,
-                Font = FontManager.Regular(8F),
-                Location = new Point(266, 21),
+                Font = FontManager.Regular(8.5F),
+                Location = new Point(276, 21),
                 Name = "lblCurableHint",
-                Size = new Size(270, 18),
+                Size = new Size(384, 18),
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 Text = "Or set by status (Green Pot / Holy Water)",
                 TextAlign = ContentAlignment.MiddleLeft
@@ -94,7 +94,7 @@ namespace _4RTools.Forms
             Panel headerDivider = new Panel
             {
                 Location = new Point(12, 46),
-                Size = new Size(524, 1)
+                Size = new Size(648, 1)
             };
 
             this.DebuffRecoveryGP.Controls.Add(this.pictureBox1);
@@ -112,7 +112,7 @@ namespace _4RTools.Forms
                 AutoSize = false,
                 Location = new Point(10, this.DebuffRecoveryGP.Bottom + 10),
                 Name = "gbAgilityDebuffs",
-                Size = new Size(548, 58),
+                Size = new Size(672, 62),
                 TabStop = false,
                 Text = "Increase Agility / Speed"
             };
@@ -125,10 +125,10 @@ namespace _4RTools.Forms
                 {
                     AutoEllipsis = true,
                     AutoSize = false,
-                    Font = FontManager.Regular(8F),
-                    Location = new Point(266, 25),
+                    Font = FontManager.Regular(8.5F),
+                    Location = new Point(276, 25),
                     Name = "lblAgilityHint",
-                    Size = new Size(270, 18),
+                    Size = new Size(384, 18),
                     Tag = ThemeManager.TAG_MUTED_TEXT,
                     Text = "Inc. AGI / AGI Scroll / Guyak / Guarana",
                     TextAlign = ContentAlignment.MiddleLeft
@@ -147,7 +147,7 @@ namespace _4RTools.Forms
 
             Panel midDivider = new Panel
             {
-                Location = new Point(272, startY),
+                Location = new Point(336, startY),
                 Size = new Size(1, Math.Max(48, rowsPerCol * rowStep - 4))
             };
             container.Controls.Add(midDivider);
@@ -156,7 +156,7 @@ namespace _4RTools.Forms
             {
                 int col = i / rowsPerCol;
                 int row = i % rowsPerCol;
-                int baseX = col == 0 ? 12 : 284;
+                int baseX = col == 0 ? 12 : 348;
                 int y = startY + (row * rowStep);
                 AddDebuffRow(container, debuffs[i], baseX, y);
             }

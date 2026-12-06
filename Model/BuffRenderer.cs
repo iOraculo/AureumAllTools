@@ -9,11 +9,11 @@ namespace _4RTools.Model
 {
     internal class BuffRenderer
     {
-        private const int BUFFS_PER_ROW = 5;
+        private const int BUFFS_PER_ROW = 6;
         private const int DISTANCE_BETWEEN_CONTAINERS = 10;
         private const int DISTANCE_BETWEEN_ROWS = 30;
-        private const int ITEM_COLUMN_WIDTH = 100;
-        private const int ITEM_START_X = 10;
+        private const int ITEM_COLUMN_WIDTH = 109;
+        private const int ITEM_START_X = 12;
         private const int ITEM_START_Y = 20;
 
         private sealed class RenderedBuffItem
@@ -226,8 +226,8 @@ namespace _4RTools.Model
                     int rows = (visibleCount + BUFFS_PER_ROW - 1) / BUFFS_PER_ROW;
                     int containerHeight = ITEM_START_Y + (rows * DISTANCE_BETWEEN_ROWS) + 10;
                     bk.container.Location = new Point(bk.container.Location.X, currentY);
-                    bk.container.MinimumSize = new Size(520, containerHeight);
-                    bk.container.Size = new Size(520, containerHeight);
+                    bk.container.MinimumSize = new Size(672, containerHeight);
+                    bk.container.Size = new Size(672, containerHeight);
                     currentY += containerHeight + DISTANCE_BETWEEN_CONTAINERS;
                 }
 

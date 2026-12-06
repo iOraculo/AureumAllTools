@@ -54,7 +54,7 @@ namespace _4RTools.Forms
                 AutoSize = true,
                 Location = new Point(10, 66),
                 Name = name,
-                Size = new Size(520, 32),
+                Size = new Size(672, 32),
                 TabStop = false,
                 Text = title
             };
@@ -73,8 +73,8 @@ namespace _4RTools.Forms
 
             this.txtSearch = new TextBox
             {
-                Location = new Point(56, 9),
-                Size = new Size(148, 22),
+                Location = new Point(62, 9),
+                Size = new Size(192, 22),
                 Name = "txtStuffSearch",
                 Tag = FormUtils.SKIP_RESET_TAG
             };
@@ -83,14 +83,14 @@ namespace _4RTools.Forms
             Label lblMinSp = new Label
             {
                 AutoSize = true,
-                Location = new Point(214, 13),
+                Location = new Point(264, 13),
                 Text = "Min SP%:"
             };
 
             this.numMinSp = new NumericUpDown
             {
-                Location = new Point(278, 9),
-                Size = new Size(46, 22),
+                Location = new Point(334, 9),
+                Size = new Size(50, 22),
                 Minimum = 0,
                 Maximum = 99,
                 Name = "numStuffMinSp",
@@ -101,14 +101,14 @@ namespace _4RTools.Forms
             Label lblCooldown = new Label
             {
                 AutoSize = true,
-                Location = new Point(334, 13),
+                Location = new Point(394, 13),
                 Text = "CD(ms):"
             };
 
             this.numCooldown = new NumericUpDown
             {
-                Location = new Point(392, 9),
-                Size = new Size(68, 22),
+                Location = new Point(458, 9),
+                Size = new Size(78, 22),
                 Minimum = 0,
                 Maximum = 30000,
                 Increment = 250,
@@ -119,8 +119,8 @@ namespace _4RTools.Forms
 
             this.btnClearStuffs = new Button
             {
-                Location = new Point(474, 8),
-                Size = new Size(118, 25),
+                Location = new Point(550, 8),
+                Size = new Size(132, 26),
                 Text = "Clear Stuffs",
                 UseVisualStyleBackColor = true
             };
@@ -141,7 +141,7 @@ namespace _4RTools.Forms
             {
                 AutoSize = true,
                 Cursor = Cursors.Hand,
-                Location = new Point(8, 38),
+                Location = new Point(8, 39),
                 Name = "cbStuffPreRenewal",
                 Text = "Pre-Renewal Mode",
                 Checked = currentSettings.PreRenewalMode,
@@ -154,9 +154,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 FormattingEnabled = true,
-                Location = new Point(150, 36),
+                Location = new Point(176, 37),
                 Name = "cbStuffOriginFilter",
-                Size = new Size(182, 21),
+                Size = new Size(216, 22),
                 Tag = FormUtils.SKIP_RESET_TAG
             };
             PopulateOriginFilterItems(0);
@@ -166,7 +166,7 @@ namespace _4RTools.Forms
             {
                 AutoSize = true,
                 Cursor = Cursors.Hand,
-                Location = new Point(342, 38),
+                Location = new Point(408, 39),
                 Name = "cbStuffPauseWhenSitting",
                 Text = "Pause when sitting",
                 Checked = true,

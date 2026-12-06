@@ -333,17 +333,17 @@ namespace _4RTools.Tests
                 Assert.Equal(DataGridViewAutoSizeColumnsMode.Fill, grid.AutoSizeColumnsMode);
                 Assert.True(voterForm.IsSidePanelVisible);
                 Assert.True(sideCard.Visible);
-                Assert.Equal(404, grid.Width);
+                Assert.Equal(484, grid.Width);
 
                 voterForm.SetSidePanelVisible(false, false);
                 Assert.False(voterForm.IsSidePanelVisible);
                 Assert.False(sideCard.Visible);
-                Assert.Equal(604, grid.Width);
+                Assert.Equal(696, grid.Width);
 
                 voterForm.SetSidePanelVisible(true, false);
                 Assert.True(voterForm.IsSidePanelVisible);
                 Assert.True(sideCard.Visible);
-                Assert.Equal(404, grid.Width);
+                Assert.Equal(484, grid.Width);
 
                 LocalizationManager.SetLanguage(LocalizationManager.LANG_EN_US);
                 subject.Notify(new _4RTools.Utils.Message(MessageCode.LANGUAGE_CHANGED, LocalizationManager.LANG_EN_US));
@@ -378,7 +378,7 @@ namespace _4RTools.Tests
                 {
                     if (child is Form)
                     {
-                        Assert.True(child.Width >= 616, child.GetType().Name + " width too narrow: " + child.Width);
+                        Assert.True(child.Width >= 700, child.GetType().Name + " width too narrow: " + child.Width);
                         Assert.True(child.Height >= 320, child.GetType().Name + " height too short: " + child.Height);
                     }
                 }

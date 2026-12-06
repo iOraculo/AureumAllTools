@@ -92,14 +92,14 @@ namespace _4RTools.Forms
             this.progress = AureumProgressStore.Load();
 
             this.FormBorderStyle = FormBorderStyle.None;
-            this.ClientSize = new Size(616, 289);
+            this.ClientSize = new Size(708, 329);
             this.DoubleBuffered = true;
 
-            this.regularFont = FontManager.Get(8.5F, FontStyle.Regular);
-            this.boldFont = FontManager.Get(8.5F, FontStyle.Bold);
-            this.smallFont = FontManager.Get(8F, FontStyle.Regular);
-            this.smallBoldFont = FontManager.Get(8F, FontStyle.Bold);
-            this.monoFont = new Font("Consolas", 7.8F, FontStyle.Regular);
+            this.regularFont = FontManager.Get(9F, FontStyle.Regular);
+            this.boldFont = FontManager.Get(9F, FontStyle.Bold);
+            this.smallFont = FontManager.Get(8.5F, FontStyle.Regular);
+            this.smallBoldFont = FontManager.Get(8.5F, FontStyle.Bold);
+            this.monoFont = new Font("Consolas", 8.5F, FontStyle.Regular);
 
             this.voterToolTip = FormUtils.CreateHelpToolTip();
 
@@ -136,18 +136,18 @@ namespace _4RTools.Forms
 
         private void BuildUi()
         {
-            // Top bar: 6, 4, 604 x 54
+            // Top bar: 6, 4, 696 x 58
             this.cardTop = new ModernCardPanel
             {
                 Location = new Point(6, 4),
                 Name = "cardVoterTop",
-                Size = new Size(604, 54),
-                CornerRadius = 8
+                Size = new Size(696, 58),
+                CornerRadius = 10
             };
 
             this.runDot = new StatusDot
             {
-                Location = new Point(10, 9),
+                Location = new Point(10, 10),
                 Name = "voterRunDot"
             };
 
@@ -156,9 +156,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(24, 5),
+                Location = new Point(24, 6),
                 Name = "lblVoterSummaryStats",
-                Size = new Size(572, 16),
+                Size = new Size(664, 18),
                 Text = "",
                 UseMnemonic = false
             };
@@ -167,9 +167,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(8, 25),
+                Location = new Point(8, 28),
                 Name = "btnVoterOpenWeb",
-                Size = new Size(84, 24),
+                Size = new Size(94, 25),
                 Text = "Painel Web",
                 Tag = ThemeManager.PRESERVE_COLORS_TAG,
                 UseMnemonic = false,
@@ -181,9 +181,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(96, 25),
+                Location = new Point(108, 28),
                 Name = "btnVoterRunNow",
-                Size = new Size(60, 24),
+                Size = new Size(70, 25),
                 Text = "Rodar",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -194,9 +194,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(160, 25),
+                Location = new Point(184, 28),
                 Name = "btnVoterSyncSite",
-                Size = new Size(82, 24),
+                Size = new Size(92, 25),
                 Text = "Sincronizar",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -207,9 +207,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(246, 25),
+                Location = new Point(282, 28),
                 Name = "btnVoterQuickAdd",
-                Size = new Size(64, 24),
+                Size = new Size(76, 25),
                 Text = "+ Conta",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -220,9 +220,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(314, 25),
+                Location = new Point(364, 28),
                 Name = "btnVoterRemoveAccount",
-                Size = new Size(58, 24),
+                Size = new Size(68, 25),
                 Text = "Excluir",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -233,9 +233,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(376, 25),
+                Location = new Point(438, 28),
                 Name = "btnVoterManualTime",
-                Size = new Size(52, 24),
+                Size = new Size(62, 25),
                 Text = "Hora",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -246,9 +246,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(432, 25),
+                Location = new Point(506, 28),
                 Name = "btnVoterOpenSite",
-                Size = new Size(48, 24),
+                Size = new Size(54, 25),
                 Text = "Site",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -259,9 +259,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(484, 25),
+                Location = new Point(566, 28),
                 Name = "btnVoterToggleSidePanel",
-                Size = new Size(112, 24),
+                Size = new Size(122, 25),
                 Text = "Ocultar Painel ▸",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -279,7 +279,7 @@ namespace _4RTools.Forms
             this.cardTop.Controls.Add(this.btnOpenVotePage);
             this.cardTop.Controls.Add(this.btnToggleSidePanel);
 
-            // Middle Left (or full width when side panel hidden): Accounts Grid (6, 62, 404 x 148)
+            // Middle Left (or full width when side panel hidden): Accounts Grid (6, 68, 484 x 172)
             this.dgvAccounts = new DataGridView
             {
                 AllowUserToAddRows = false,
@@ -287,19 +287,19 @@ namespace _4RTools.Forms
                 AllowUserToResizeRows = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 BorderStyle = BorderStyle.FixedSingle,
-                ColumnHeadersHeight = 23,
+                ColumnHeadersHeight = 24,
                 ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
                 EnableHeadersVisualStyles = false,
-                Location = new Point(6, 62),
+                Location = new Point(6, 68),
                 MultiSelect = false,
                 Name = "dgvVoterAccounts",
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 ScrollBars = ScrollBars.Vertical,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                Size = new Size(404, 148)
+                Size = new Size(484, 172)
             };
-            this.dgvAccounts.RowTemplate.Height = 21;
+            this.dgvAccounts.RowTemplate.Height = 22;
 
             DataGridViewTextBoxColumn colAccount = new DataGridViewTextBoxColumn
             {
@@ -354,20 +354,20 @@ namespace _4RTools.Forms
             this.dgvAccounts.MouseDown += OnAccountsMouseDown;
             this.dgvAccounts.SelectionChanged += (s, e) => UpdateSelectionDependentButtons();
 
-            // Middle Right: Collapsible 12h Scheduler & Vote Reminder Side Panel (416, 62, 194 x 148)
+            // Middle Right: Collapsible 12h Scheduler & Vote Reminder Side Panel (496, 68, 206 x 172)
             this.cardSchedule = new ModernCardPanel
             {
-                Location = new Point(416, 62),
+                Location = new Point(496, 68),
                 Name = "cardVoterSchedule",
-                Size = new Size(194, 148),
-                CornerRadius = 8
+                Size = new Size(206, 172),
+                CornerRadius = 10
             };
 
             this.lblSchedTitle = new Label
             {
                 AutoSize = true,
                 Font = this.smallBoldFont,
-                Location = new Point(10, 6),
+                Location = new Point(10, 8),
                 Name = "lblVoterSchedTitle",
                 Text = "Agenda 12h",
                 UseMnemonic = false
@@ -377,9 +377,9 @@ namespace _4RTools.Forms
             {
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(110, 6),
+                Location = new Point(112, 8),
                 Name = "lblVoterSchedBadge",
-                Size = new Size(74, 16),
+                Size = new Size(84, 18),
                 Text = "Inativo",
                 TextAlign = ContentAlignment.MiddleRight,
                 UseMnemonic = false
@@ -388,10 +388,10 @@ namespace _4RTools.Forms
             this.txtSchedTime = new TextBox
             {
                 Font = this.regularFont,
-                Location = new Point(10, 26),
+                Location = new Point(10, 30),
                 MaxLength = 5,
                 Name = "txtVoterSchedTime",
-                Size = new Size(52, 22),
+                Size = new Size(56, 23),
                 Text = "08:00"
             };
             this.txtSchedTime.TextChanged += delegate
@@ -404,9 +404,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(68, 29),
+                Location = new Point(72, 33),
                 Name = "lblVoterSchedPreview",
-                Size = new Size(116, 17),
+                Size = new Size(124, 18),
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 Text = "08:00 / 20:00",
                 UseMnemonic = false
@@ -417,7 +417,7 @@ namespace _4RTools.Forms
                 AutoSize = true,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(10, 52),
+                Location = new Point(10, 58),
                 Name = "chkVoterHeadless",
                 Text = "Modo oculto (Headless)",
                 UseMnemonic = false,
@@ -428,9 +428,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(10, 74),
+                Location = new Point(10, 82),
                 Name = "btnVoterSaveSchedule",
-                Size = new Size(86, 23),
+                Size = new Size(90, 25),
                 Text = "Ativar 12h",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -441,9 +441,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(100, 74),
+                Location = new Point(106, 82),
                 Name = "btnVoterDeleteSchedule",
-                Size = new Size(84, 23),
+                Size = new Size(90, 25),
                 Text = "Desativar",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -452,9 +452,9 @@ namespace _4RTools.Forms
 
             this.pnlSideDivider = new Panel
             {
-                Location = new Point(10, 102),
+                Location = new Point(10, 114),
                 Name = "pnlVoterSideDivider",
-                Size = new Size(174, 1),
+                Size = new Size(186, 1),
                 Tag = ThemeManager.PRESERVE_COLORS_TAG
             };
 
@@ -464,7 +464,7 @@ namespace _4RTools.Forms
                 Checked = this.progress.VoteReminderEnabled,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(10, 107),
+                Location = new Point(10, 121),
                 Name = "chkVoteReminder",
                 Text = "Avisar quando liberar voto",
                 UseMnemonic = false,
@@ -478,7 +478,7 @@ namespace _4RTools.Forms
                 Checked = this.progress.VoteReminderSound,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(10, 126),
+                Location = new Point(10, 144),
                 Name = "chkVoteSound",
                 Text = "Tocar som no lembrete",
                 UseMnemonic = false,
@@ -497,25 +497,25 @@ namespace _4RTools.Forms
             this.cardSchedule.Controls.Add(this.chkVoteReminder);
             this.cardSchedule.Controls.Add(this.chkVoteSound);
 
-            // Bottom Console Card (6, 214, 604 x 71)
+            // Bottom Console Card (6, 246, 696 x 77)
             this.cardConsole = new ModernCardPanel
             {
-                Location = new Point(6, 214),
+                Location = new Point(6, 246),
                 Name = "cardVoterConsole",
-                Size = new Size(604, 71),
-                CornerRadius = 8
+                Size = new Size(696, 77),
+                CornerRadius = 10
             };
 
             this.txtConsole = new TextBox
             {
                 BorderStyle = BorderStyle.None,
                 Font = this.monoFont,
-                Location = new Point(8, 5),
+                Location = new Point(8, 6),
                 Multiline = true,
                 Name = "txtVoterConsole",
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                Size = new Size(588, 61),
+                Size = new Size(680, 65),
                 WordWrap = false
             };
 
@@ -568,7 +568,7 @@ namespace _4RTools.Forms
             }
             if (this.dgvAccounts != null)
             {
-                this.dgvAccounts.Width = visible ? 404 : 604;
+                this.dgvAccounts.Width = visible ? 484 : 696;
             }
             UpdateToggleSidePanelButtonText();
 

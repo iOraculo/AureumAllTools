@@ -49,9 +49,9 @@ namespace _4RTools.Forms
             this.FormBorderStyle = FormBorderStyle.None;
             this.Name = "UtilitiesForm";
             this.Text = "Utilities";
-            this.Size = new Size(584, 281);
+            this.Size = new Size(708, 329);
             this.helpToolTip = FormUtils.CreateHelpToolTip();
-            this.hintFont = FontManager.Regular(7.75F);
+            this.hintFont = FontManager.Regular(8.5F);
 
             BuildUi();
             RefreshTooltipsAndDynamicText();
@@ -68,12 +68,12 @@ namespace _4RTools.Forms
             this.SuspendLayout();
             try
             {
-                // Card 1: Anti-Position Bug (@refresh) (y = 4..136)
+                // Card 1: Anti-Position Bug (@refresh) (y = 6..160)
                 this.gbAntiPositionBug = new GroupBox
                 {
-                    Location = new Point(8, 4),
+                    Location = new Point(8, 6),
                     Name = "gbAntiPositionBug",
-                    Size = new Size(568, 132),
+                    Size = new Size(692, 154),
                     TabStop = false,
                     Text = "Anti-Position Bug (@refresh)"
                 };
@@ -82,7 +82,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 21),
+                    Location = new Point(14, 24),
                     Name = "chkRefreshEnabled",
                     Text = "Enable @refresh",
                     UseVisualStyleBackColor = true
@@ -92,17 +92,17 @@ namespace _4RTools.Forms
                 this.lblRefreshCmd = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(156, 22),
+                    Location = new Point(188, 25),
                     Name = "lblRefreshCmd",
                     Text = "Command:"
                 };
 
                 this.txtRefreshCmd = new TextBox
                 {
-                    Location = new Point(226, 19),
+                    Location = new Point(268, 22),
                     MaxLength = 40,
                     Name = "txtRefreshCmd",
-                    Size = new Size(116, 20),
+                    Size = new Size(146, 22),
                     Tag = FormUtils.SKIP_RESET_TAG,
                     Text = AutoRefreshCommand.DEFAULT_COMMAND
                 };
@@ -112,9 +112,9 @@ namespace _4RTools.Forms
                 this.btnTestRefresh = new Button
                 {
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(472, 17),
+                    Location = new Point(574, 19),
                     Name = "btnTestRefresh",
-                    Size = new Size(82, 25),
+                    Size = new Size(100, 27),
                     Text = "Test",
                     UseVisualStyleBackColor = true
                 };
@@ -123,16 +123,16 @@ namespace _4RTools.Forms
                 this.lblRefreshHotkey = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(12, 52),
+                    Location = new Point(14, 58),
                     Name = "lblRefreshHotkey",
                     Text = "Hotkey (1-tap):"
                 };
 
                 this.txtRefreshHotkey = new TextBox
                 {
-                    Location = new Point(124, 49),
+                    Location = new Point(136, 55),
                     Name = "txtRefreshHotkey",
-                    Size = new Size(68, 20),
+                    Size = new Size(76, 22),
                     Text = Key.None.ToString(),
                     TextAlign = HorizontalAlignment.Center
                 };
@@ -143,9 +143,9 @@ namespace _4RTools.Forms
                 this.btnClearRefreshHotkey = new Button
                 {
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(198, 47),
+                    Location = new Point(220, 52),
                     Name = "btnClearRefreshHotkey",
-                    Size = new Size(68, 25),
+                    Size = new Size(78, 27),
                     Text = "Clear",
                     UseVisualStyleBackColor = true
                 };
@@ -158,7 +158,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 81),
+                    Location = new Point(14, 90),
                     Name = "chkRefreshAutoInterval",
                     Text = "Auto every:",
                     UseVisualStyleBackColor = true
@@ -167,11 +167,11 @@ namespace _4RTools.Forms
 
                 this.numRefreshInterval = new NumericUpDown
                 {
-                    Location = new Point(124, 79),
+                    Location = new Point(136, 88),
                     Maximum = AutoRefreshCommand.MAX_INTERVAL_SECONDS,
                     Minimum = AutoRefreshCommand.MIN_INTERVAL_SECONDS,
                     Name = "numRefreshInterval",
-                    Size = new Size(68, 20),
+                    Size = new Size(76, 22),
                     Tag = FormUtils.SKIP_RESET_TAG,
                     Value = AutoRefreshCommand.DEFAULT_INTERVAL_SECONDS
                 };
@@ -180,7 +180,7 @@ namespace _4RTools.Forms
                 this.lblRefreshIntervalSec = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(198, 82),
+                    Location = new Point(220, 91),
                     Name = "lblRefreshIntervalSec",
                     Text = "sec"
                 };
@@ -190,7 +190,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Checked = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(256, 81),
+                    Location = new Point(292, 90),
                     Name = "chkRefreshPauseSit",
                     Text = "Pause when sitting",
                     UseVisualStyleBackColor = true
@@ -201,9 +201,9 @@ namespace _4RTools.Forms
                 {
                     AutoSize = false,
                     Font = this.hintFont,
-                    Location = new Point(12, 107),
+                    Location = new Point(14, 120),
                     Name = "lblRefreshHint",
-                    Size = new Size(544, 18),
+                    Size = new Size(664, 22),
                     Tag = ThemeManager.TAG_ACCENT_TEXT,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
@@ -221,12 +221,12 @@ namespace _4RTools.Forms
                 this.gbAntiPositionBug.Controls.Add(this.chkRefreshPauseSit);
                 this.gbAntiPositionBug.Controls.Add(this.lblRefreshHint);
 
-                // Card 2: Emergency Auto-Escape (Fly Wing / Teleport) (y = 142..274)
+                // Card 2: Emergency Auto-Escape (Fly Wing / Teleport) (y = 166..320)
                 this.gbAutoEscape = new GroupBox
                 {
-                    Location = new Point(8, 142),
+                    Location = new Point(8, 166),
                     Name = "gbAutoEscape",
-                    Size = new Size(568, 132),
+                    Size = new Size(692, 154),
                     TabStop = false,
                     Text = "Emergency Auto-Escape (Fly Wing / Teleport)"
                 };
@@ -235,7 +235,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 21),
+                    Location = new Point(14, 24),
                     Name = "chkEscapeEnabled",
                     Text = "Enable Auto-Escape",
                     UseVisualStyleBackColor = true
@@ -245,16 +245,16 @@ namespace _4RTools.Forms
                 this.lblEscapeKey = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(164, 22),
+                    Location = new Point(196, 25),
                     Name = "lblEscapeKey",
                     Text = "Escape Key:"
                 };
 
                 this.txtEscapeKey = new TextBox
                 {
-                    Location = new Point(242, 19),
+                    Location = new Point(284, 22),
                     Name = "txtEscapeKey",
-                    Size = new Size(68, 20),
+                    Size = new Size(76, 22),
                     Text = Key.None.ToString(),
                     TextAlign = HorizontalAlignment.Center
                 };
@@ -265,9 +265,9 @@ namespace _4RTools.Forms
                 this.btnClearEscapeKey = new Button
                 {
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(316, 17),
+                    Location = new Point(368, 19),
                     Name = "btnClearEscapeKey",
-                    Size = new Size(68, 25),
+                    Size = new Size(78, 27),
                     Text = "Clear",
                     UseVisualStyleBackColor = true
                 };
@@ -279,18 +279,18 @@ namespace _4RTools.Forms
                 this.lblEscapeHp = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(12, 53),
+                    Location = new Point(14, 58),
                     Name = "lblEscapeHp",
                     Text = "Trigger HP <"
                 };
 
                 this.numEscapeHp = new NumericUpDown
                 {
-                    Location = new Point(104, 50),
+                    Location = new Point(118, 55),
                     Maximum = AutoEscape.MAX_HP_PERCENT,
                     Minimum = AutoEscape.MIN_HP_PERCENT,
                     Name = "numEscapeHp",
-                    Size = new Size(54, 20),
+                    Size = new Size(58, 22),
                     Tag = FormUtils.SKIP_RESET_TAG,
                     Value = AutoEscape.DEFAULT_HP_PERCENT
                 };
@@ -299,7 +299,7 @@ namespace _4RTools.Forms
                 this.lblEscapeHpPct = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(162, 53),
+                    Location = new Point(182, 58),
                     Name = "lblEscapeHpPct",
                     Text = "%"
                 };
@@ -307,7 +307,7 @@ namespace _4RTools.Forms
                 this.lblEscapeCooldown = new Label
                 {
                     AutoSize = true,
-                    Location = new Point(206, 53),
+                    Location = new Point(236, 58),
                     Name = "lblEscapeCooldown",
                     Text = "Cooldown (ms):"
                 };
@@ -315,11 +315,11 @@ namespace _4RTools.Forms
                 this.numEscapeCooldown = new NumericUpDown
                 {
                     Increment = 250,
-                    Location = new Point(302, 50),
+                    Location = new Point(342, 55),
                     Maximum = AutoEscape.MAX_COOLDOWN_MS,
                     Minimum = AutoEscape.MIN_COOLDOWN_MS,
                     Name = "numEscapeCooldown",
-                    Size = new Size(70, 20),
+                    Size = new Size(78, 22),
                     Tag = FormUtils.SKIP_RESET_TAG,
                     Value = AutoEscape.DEFAULT_COOLDOWN_MS
                 };
@@ -329,7 +329,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 81),
+                    Location = new Point(14, 90),
                     Name = "chkEscapeConfirmEnter",
                     Text = "Press Enter after key (Teleport skill)",
                     UseVisualStyleBackColor = true
@@ -341,7 +341,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Checked = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(302, 81),
+                    Location = new Point(342, 90),
                     Name = "chkEscapePauseTown",
                     Text = "Disable in towns",
                     UseVisualStyleBackColor = true
@@ -352,9 +352,9 @@ namespace _4RTools.Forms
                 {
                     AutoSize = false,
                     Font = this.hintFont,
-                    Location = new Point(12, 107),
+                    Location = new Point(14, 120),
                     Name = "lblEscapeHint",
-                    Size = new Size(544, 18),
+                    Size = new Size(664, 22),
                     Tag = ThemeManager.TAG_ACCENT_TEXT,
                     TextAlign = ContentAlignment.MiddleLeft
                 };

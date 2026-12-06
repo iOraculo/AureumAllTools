@@ -55,11 +55,11 @@ namespace _4RTools.Forms
         }
 
         private const int CARD_LEFT = 10;
-        private const int CARD_WIDTH = 576;
-        private const int HEADER_HEIGHT = 46;
+        private const int CARD_WIDTH = 668;
+        private const int HEADER_HEIGHT = 48;
         private const int CONTENT_LEFT = 16;
-        private const int CONTENT_WIDTH = 544;
-        private const int TOP_BAR_HEIGHT = 44;
+        private const int CONTENT_WIDTH = 636;
+        private const int TOP_BAR_HEIGHT = 46;
 
         private readonly List<GuideCardUi> cards = new List<GuideCardUi>();
         private Label lblSearch;
@@ -82,14 +82,14 @@ namespace _4RTools.Forms
             this.Text = "Guide / Help";
             this.AutoScroll = true;
             this.DoubleBuffered = true;
-            this.Size = new Size(616, 289);
+            this.Size = new Size(708, 329);
 
-            this.badgeFont = new Font("Segoe UI Symbol", 13.5F, FontStyle.Bold);
-            this.cardTitleFont = FontManager.Bold(10.25F);
-            this.cardTaglineFont = FontManager.Italic(8.75F);
-            this.stepHeadingFont = FontManager.Bold(9.25F);
+            this.badgeFont = new Font("Segoe UI Symbol", 14F, FontStyle.Bold);
+            this.cardTitleFont = FontManager.Bold(10.5F);
+            this.cardTaglineFont = FontManager.Italic(9F);
+            this.stepHeadingFont = FontManager.Bold(9.5F);
             this.stepBodyFont = FontManager.Regular(9F);
-            this.tipFont = FontManager.Regular(8.75F);
+            this.tipFont = FontManager.Regular(9F);
 
             this.guideToolTip = FormUtils.CreateHelpToolTip();
 
@@ -136,9 +136,9 @@ namespace _4RTools.Forms
 
                 this.txtSearch = new TextBox
                 {
-                    Location = new Point(112, 11),
+                    Location = new Point(118, 11),
                     Name = "txtGuideSearch",
-                    Size = new Size(398, 22),
+                    Size = new Size(478, 22),
                     Tag = FormUtils.SKIP_RESET_TAG
                 };
                 this.txtSearch.TextChanged += (s, e) => ApplySearchFilter(this.txtSearch.Text);
@@ -146,9 +146,9 @@ namespace _4RTools.Forms
                 this.btnClearSearch = new Button
                 {
                     Cursor = Cursors.Hand,
-                    Location = new Point(518, 9),
+                    Location = new Point(604, 9),
                     Name = "btnClearGuideSearch",
-                    Size = new Size(68, 25),
+                    Size = new Size(74, 26),
                     Text = "Clear",
                     UseVisualStyleBackColor = true
                 };

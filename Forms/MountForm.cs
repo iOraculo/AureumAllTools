@@ -37,7 +37,7 @@ namespace _4RTools.Forms
             this.FormBorderStyle = FormBorderStyle.None;
             this.Name = "MountForm";
             this.Text = "Mount";
-            this.Size = new Size(584, 281);
+            this.Size = new Size(708, 329);
             this.helpToolTip = FormUtils.CreateHelpToolTip();
 
             BuildUi();
@@ -57,9 +57,9 @@ namespace _4RTools.Forms
                 // Card 1: Mount (Halter Lead)
                 this.gbMountMain = new GroupBox
                 {
-                    Location = new Point(8, 4),
+                    Location = new Point(8, 6),
                     Name = "gbMountMain",
-                    Size = new Size(568, 108),
+                    Size = new Size(692, 152),
                     TabStop = false,
                     Text = "Mount (Halter Lead)"
                 };
@@ -68,7 +68,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 23),
+                    Location = new Point(14, 28),
                     Name = "cbMountEnabled",
                     Text = "Enable Mount",
                     UseVisualStyleBackColor = true
@@ -78,18 +78,18 @@ namespace _4RTools.Forms
                 this.lblMountKey = new Label
                 {
                     AutoSize = false,
-                    Location = new Point(146, 23),
+                    Location = new Point(194, 28),
                     Name = "lblMountKey",
-                    Size = new Size(126, 18),
+                    Size = new Size(134, 20),
                     Text = "Mount Key:",
                     TextAlign = ContentAlignment.MiddleRight
                 };
 
                 this.txtMountKey = new TextBox
                 {
-                    Location = new Point(276, 21),
+                    Location = new Point(334, 26),
                     Name = "txtMountKey",
-                    Size = new Size(68, 20),
+                    Size = new Size(74, 22),
                     Text = "None",
                     TextAlign = HorizontalAlignment.Center
                 };
@@ -100,9 +100,9 @@ namespace _4RTools.Forms
                 this.lblDismountDelay = new Label
                 {
                     AutoSize = false,
-                    Location = new Point(350, 23),
+                    Location = new Point(436, 28),
                     Name = "lblDismountDelay",
-                    Size = new Size(136, 18),
+                    Size = new Size(162, 20),
                     Text = "Dismount delay(ms):",
                     TextAlign = ContentAlignment.MiddleRight
                 };
@@ -110,11 +110,11 @@ namespace _4RTools.Forms
                 this.numDismountDelay = new NumericUpDown
                 {
                     Increment = 10,
-                    Location = new Point(490, 21),
+                    Location = new Point(604, 26),
                     Maximum = 500,
                     Minimum = 20,
                     Name = "numDismountDelay",
-                    Size = new Size(64, 20),
+                    Size = new Size(70, 22),
                     Value = 80
                 };
                 this.numDismountDelay.ValueChanged += OnMountSettingChanged;
@@ -124,7 +124,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Checked = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 52),
+                    Location = new Point(14, 68),
                     Name = "cbDismountOnSkill",
                     Text = "Dismount when using skill",
                     UseVisualStyleBackColor = true
@@ -135,7 +135,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(302, 52),
+                    Location = new Point(358, 68),
                     Name = "cbPauseAutobuffMounted",
                     Text = "Pause Auto-skill while mounted",
                     UseVisualStyleBackColor = true
@@ -146,7 +146,7 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 79),
+                    Location = new Point(14, 108),
                     Name = "cbAutoRemount",
                     Text = "Auto remount after idle",
                     UseVisualStyleBackColor = true
@@ -156,9 +156,9 @@ namespace _4RTools.Forms
                 this.lblRemountDelay = new Label
                 {
                     AutoSize = false,
-                    Location = new Point(218, 79),
+                    Location = new Point(264, 108),
                     Name = "lblRemountDelay",
-                    Size = new Size(80, 18),
+                    Size = new Size(88, 20),
                     Text = "After(ms):",
                     TextAlign = ContentAlignment.MiddleRight
                 };
@@ -166,11 +166,11 @@ namespace _4RTools.Forms
                 this.numRemountDelay = new NumericUpDown
                 {
                     Increment = 100,
-                    Location = new Point(302, 78),
+                    Location = new Point(358, 107),
                     Maximum = AutoMount.MAX_REMOUNT_DELAY_MS,
                     Minimum = AutoMount.MIN_REMOUNT_DELAY_MS,
                     Name = "numRemountDelay",
-                    Size = new Size(74, 20),
+                    Size = new Size(80, 22),
                     Value = AutoMount.DEFAULT_REMOUNT_DELAY_MS
                 };
                 this.numRemountDelay.ValueChanged += OnMountSettingChanged;
@@ -189,9 +189,9 @@ namespace _4RTools.Forms
                 // Card 2: Skill Keys for Auto Dismount
                 this.gbMountSkills = new GroupBox
                 {
-                    Location = new Point(8, 118),
+                    Location = new Point(8, 166),
                     Name = "gbMountSkills",
-                    Size = new Size(568, 86),
+                    Size = new Size(692, 152),
                     TabStop = false,
                     Text = "Skill Keys (Auto Dismount)"
                 };
@@ -201,7 +201,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Checked = true,
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(12, 21),
+                    Location = new Point(14, 30),
                     Name = "cbIncludeOtherTabs",
                     Text = "Include keys from Spammer, Auto-skill, Skill Timers and Macros",
                     UseVisualStyleBackColor = true
@@ -211,9 +211,9 @@ namespace _4RTools.Forms
                 this.lblExtraSkills = new Label
                 {
                     AutoSize = false,
-                    Location = new Point(12, 51),
+                    Location = new Point(14, 80),
                     Name = "lblExtraSkills",
-                    Size = new Size(92, 18),
+                    Size = new Size(106, 20),
                     Text = "Extra skill keys:",
                     TextAlign = ContentAlignment.MiddleLeft
                 };
@@ -226,9 +226,9 @@ namespace _4RTools.Forms
                     int slotIndex = i;
                     TextBox tb = new TextBox
                     {
-                        Location = new Point(108 + (i * 62), 50),
+                        Location = new Point(126 + (i * 74), 79),
                         Name = "txtExtraSkill" + (i + 1),
-                        Size = new Size(56, 20),
+                        Size = new Size(66, 22),
                         Text = "None",
                         TextAlign = HorizontalAlignment.Center
                     };
@@ -243,9 +243,9 @@ namespace _4RTools.Forms
                 this.btnClearExtraSkills = new Button
                 {
                     Cursor = System.Windows.Forms.Cursors.Hand,
-                    Location = new Point(482, 48),
+                    Location = new Point(576, 76),
                     Name = "btnClearExtraSkills",
-                    Size = new Size(76, 25),
+                    Size = new Size(98, 27),
                     Text = "Clear",
                     UseVisualStyleBackColor = true
                 };

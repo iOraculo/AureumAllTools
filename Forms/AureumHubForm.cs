@@ -80,15 +80,15 @@ namespace _4RTools.Forms
             this.progress = AureumProgressStore.Load();
 
             this.FormBorderStyle = FormBorderStyle.None;
-            this.ClientSize = new Size(584, 281);
+            this.ClientSize = new Size(708, 329);
             this.DoubleBuffered = true;
 
-            this.regularFont = TrackFont("Segoe UI", 8.5F, FontStyle.Regular);
-            this.boldFont = TrackFont("Segoe UI", 8.5F, FontStyle.Bold);
-            this.smallFont = TrackFont("Segoe UI", 7.8F, FontStyle.Regular);
-            this.smallBoldFont = TrackFont("Segoe UI", 7.8F, FontStyle.Bold);
-            this.strikeFont = TrackFont("Segoe UI", 7.8F, FontStyle.Strikeout);
-            this.gridStrikeFont = TrackFont("Segoe UI", 8.2F, FontStyle.Strikeout);
+            this.regularFont = TrackFont("Segoe UI", 9F, FontStyle.Regular);
+            this.boldFont = TrackFont("Segoe UI", 9F, FontStyle.Bold);
+            this.smallFont = TrackFont("Segoe UI", 8.5F, FontStyle.Regular);
+            this.smallBoldFont = TrackFont("Segoe UI", 8.5F, FontStyle.Bold);
+            this.strikeFont = TrackFont("Segoe UI", 8.5F, FontStyle.Strikeout);
+            this.gridStrikeFont = TrackFont("Segoe UI", 8.5F, FontStyle.Strikeout);
 
             this.hubToolTip = FormUtils.CreateHelpToolTip();
 
@@ -120,7 +120,7 @@ namespace _4RTools.Forms
             {
                 Location = new Point(6, 4),
                 Name = "btnAureumSubCards",
-                Size = new Size(148, 25),
+                Size = new Size(152, 26),
                 IsActive = true,
                 Visible = true
             };
@@ -128,9 +128,9 @@ namespace _4RTools.Forms
 
             this.btnSubMaps = new SegmentedTabButton("Mapas (311)")
             {
-                Location = new Point(160, 4),
+                Location = new Point(164, 4),
                 Name = "btnAureumSubMaps",
-                Size = new Size(148, 25),
+                Size = new Size(152, 26),
                 IsActive = false,
                 Visible = true
             };
@@ -144,9 +144,9 @@ namespace _4RTools.Forms
         {
             this.panelCards = new Panel
             {
-                Location = new Point(0, 33),
+                Location = new Point(0, 34),
                 Name = "panelAureumCards",
-                Size = new Size(584, 248),
+                Size = new Size(708, 295),
                 Visible = false
             };
 
@@ -154,9 +154,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(6, 4),
+                Location = new Point(6, 2),
                 Name = "cbCardCategory",
-                Size = new Size(194, 21)
+                Size = new Size(226, 23)
             };
             this.cbCardCategory.SelectedIndexChanged += (s, e) =>
             {
@@ -167,9 +167,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(206, 4),
+                Location = new Point(238, 2),
                 Name = "cbCardStatus",
-                Size = new Size(112, 21)
+                Size = new Size(132, 23)
             };
             this.cbCardStatus.SelectedIndexChanged += (s, e) =>
             {
@@ -180,9 +180,9 @@ namespace _4RTools.Forms
             {
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = this.smallFont,
-                Location = new Point(324, 4),
+                Location = new Point(376, 2),
                 Name = "txtCardSearch",
-                Size = new Size(254, 21)
+                Size = new Size(326, 23)
             };
             this.txtCardSearch.TextChanged += (s, e) =>
             {
@@ -196,7 +196,7 @@ namespace _4RTools.Forms
                 Font = this.smallBoldFont,
                 Location = new Point(6, 33),
                 Name = "lblCardProgress",
-                Size = new Size(218, 17),
+                Size = new Size(286, 20),
                 UseMnemonic = false
             };
 
@@ -205,7 +205,7 @@ namespace _4RTools.Forms
                 AutoSize = true,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(228, 33),
+                Location = new Point(298, 33),
                 Name = "chkHideCollectedCards",
                 Text = "Ocultar obtidas",
                 UseMnemonic = false,
@@ -220,9 +220,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(356, 30),
+                Location = new Point(446, 29),
                 Name = "btnMarkVisibleCards",
-                Size = new Size(108, 23),
+                Size = new Size(124, 25),
                 Text = "Marcar visíveis",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -233,9 +233,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(470, 30),
+                Location = new Point(576, 29),
                 Name = "btnClearVisibleCards",
-                Size = new Size(108, 23),
+                Size = new Size(126, 25),
                 Text = "Desmarcar visív.",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -245,9 +245,9 @@ namespace _4RTools.Forms
             this.panelCardsList = new Panel
             {
                 AutoScroll = true,
-                Location = new Point(6, 58),
+                Location = new Point(6, 60),
                 Name = "panelCardsList",
-                Size = new Size(572, 186)
+                Size = new Size(696, 230)
             };
 
             this.panelCards.Controls.Add(this.cbCardCategory);
@@ -265,9 +265,9 @@ namespace _4RTools.Forms
         {
             this.panelMaps = new Panel
             {
-                Location = new Point(0, 33),
+                Location = new Point(0, 34),
                 Name = "panelAureumMaps",
-                Size = new Size(584, 248),
+                Size = new Size(708, 295),
                 Visible = false
             };
 
@@ -275,9 +275,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(6, 4),
+                Location = new Point(6, 2),
                 Name = "cbMapGroupMode",
-                Size = new Size(124, 21)
+                Size = new Size(140, 23)
             };
             this.cbMapGroupMode.SelectedIndexChanged += (s, e) =>
             {
@@ -292,9 +292,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(136, 4),
+                Location = new Point(152, 2),
                 Name = "cbMapGroupFilter",
-                Size = new Size(166, 21)
+                Size = new Size(212, 23)
             };
             this.cbMapGroupFilter.SelectedIndexChanged += (s, e) =>
             {
@@ -305,9 +305,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(308, 4),
+                Location = new Point(370, 2),
                 Name = "cbMapStatus",
-                Size = new Size(88, 21)
+                Size = new Size(106, 23)
             };
             this.cbMapStatus.SelectedIndexChanged += (s, e) =>
             {
@@ -318,9 +318,9 @@ namespace _4RTools.Forms
             {
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = this.smallFont,
-                Location = new Point(402, 4),
+                Location = new Point(482, 2),
                 Name = "txtMapSearch",
-                Size = new Size(176, 21)
+                Size = new Size(220, 23)
             };
             this.txtMapSearch.TextChanged += (s, e) =>
             {
@@ -332,9 +332,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(8, 32),
+                Location = new Point(6, 33),
                 Name = "lblMapProgress",
-                Size = new Size(230, 17),
+                Size = new Size(308, 20),
                 UseMnemonic = false
             };
 
@@ -342,9 +342,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(244, 28),
+                Location = new Point(320, 29),
                 Name = "btnLocateCurrentMap",
-                Size = new Size(108, 25),
+                Size = new Size(124, 25),
                 Text = "Mapa atual",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -355,9 +355,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(358, 28),
+                Location = new Point(450, 29),
                 Name = "btnMarkVisibleMaps",
-                Size = new Size(106, 25),
+                Size = new Size(122, 25),
                 Text = "Marcar visíveis",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -368,9 +368,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(470, 28),
+                Location = new Point(578, 29),
                 Name = "btnClearVisibleMaps",
-                Size = new Size(108, 25),
+                Size = new Size(124, 25),
                 Text = "Desmarcar visív.",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -383,19 +383,20 @@ namespace _4RTools.Forms
                 AllowUserToDeleteRows = false,
                 AllowUserToResizeRows = false,
                 BorderStyle = BorderStyle.FixedSingle,
-                ColumnHeadersHeight = 22,
+                ColumnHeadersHeight = 23,
                 ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
                 EnableHeadersVisualStyles = false,
                 Font = this.smallFont,
-                Location = new Point(6, 56),
+                Location = new Point(6, 60),
                 MultiSelect = false,
                 Name = "dgvAureumMaps",
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                Size = new Size(572, 116),
+                Size = new Size(696, 152),
                 Tag = ThemeManager.PRESERVE_COLORS_TAG
             };
+            this.dgvMaps.RowTemplate.Height = 22;
             EnableDoubleBuffering(this.dgvMaps);
 
             this.dgvMaps.Columns.Add(new DataGridViewCheckBoxColumn
@@ -450,9 +451,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(8, 175),
+                Location = new Point(8, 217),
                 Name = "lblMapSelectedHeader",
-                Size = new Size(568, 17),
+                Size = new Size(692, 18),
                 UseMnemonic = false
             };
 
@@ -460,12 +461,12 @@ namespace _4RTools.Forms
             {
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = this.smallFont,
-                Location = new Point(6, 194),
+                Location = new Point(6, 237),
                 Multiline = true,
                 Name = "txtMapSelectedItems",
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                Size = new Size(572, 50),
+                Size = new Size(696, 52),
                 TabStop = false,
                 WordWrap = true,
                 Tag = ThemeManager.PRESERVE_COLORS_TAG
@@ -740,7 +741,7 @@ namespace _4RTools.Forms
             {
                 this.panelCardsList.Controls.Clear();
                 int y = 2;
-                int cardW = 550;
+                int cardW = 672;
 
                 foreach (AureumCardCollection col in filtered)
                 {
@@ -752,7 +753,7 @@ namespace _4RTools.Forms
                         ? col.Cards.Where(c => !AureumProgressStore.IsCardCollected(this.progress, col.Index, c.Id)).ToList()
                         : col.Cards;
 
-                    int cardHeight = visibleCards.Count == 0 ? 54 : 84;
+                    int cardHeight = visibleCards.Count == 0 ? 58 : 90;
 
                     Panel colCard = new Panel
                     {
@@ -771,8 +772,8 @@ namespace _4RTools.Forms
                         BackColor = Color.Transparent,
                         Font = this.boldFont,
                         ForeColor = cardText,
-                        Location = new Point(8, 5),
-                        Size = new Size(340, 17),
+                        Location = new Point(10, 6),
+                        Size = new Size(424, 19),
                         Text = string.Format("#{0:00} {1} · {2}", col.Index, col.Name, col.Category),
                         UseMnemonic = false,
                         Tag = ThemeManager.PRESERVE_COLORS_TAG
@@ -784,8 +785,8 @@ namespace _4RTools.Forms
                         BackColor = Color.Transparent,
                         Font = this.smallBoldFont,
                         ForeColor = isComplete ? chipDoneFore : accentText,
-                        Location = new Point(352, 5),
-                        Size = new Size(76, 17),
+                        Location = new Point(438, 6),
+                        Size = new Size(92, 19),
                         TextAlign = ContentAlignment.MiddleRight,
                         Text = string.Format("{0}/{1} ({2})", colCollected, col.Cards.Count, activeTier > 0 ? "Nv." + (activeTier == 1 ? 1 : (activeTier == 3 ? 2 : 3)) : "-"),
                         UseMnemonic = false,
@@ -800,8 +801,8 @@ namespace _4RTools.Forms
                         FlatStyle = FlatStyle.Flat,
                         Font = this.smallFont,
                         ForeColor = cardText,
-                        Location = new Point(434, 3),
-                        Size = new Size(108, 21),
+                        Location = new Point(536, 4),
+                        Size = new Size(126, 23),
                         Text = isComplete
                             ? LocalizationManager.T("aureum.unmark_collection")
                             : LocalizationManager.T("aureum.mark_collection"),
@@ -823,8 +824,8 @@ namespace _4RTools.Forms
                         BackColor = Color.Transparent,
                         Font = this.smallFont,
                         ForeColor = isComplete ? chipDoneFore : mutedText,
-                        Location = new Point(8, 25),
-                        Size = new Size(534, 17),
+                        Location = new Point(10, 27),
+                        Size = new Size(652, 19),
                         Text = col.TotalBonus + "  (" + tiersSummary + ")",
                         UseMnemonic = false,
                         Tag = ThemeManager.PRESERVE_COLORS_TAG
@@ -838,8 +839,8 @@ namespace _4RTools.Forms
 
                     if (visibleCards.Count > 0)
                     {
-                        int chipW = 104;
-                        int chipGap = 4;
+                        int chipW = 126;
+                        int chipGap = 5;
                         for (int ci = 0; ci < visibleCards.Count; ci++)
                         {
                             AureumCardItem item = visibleCards[ci];
@@ -855,9 +856,9 @@ namespace _4RTools.Forms
                                 FlatStyle = FlatStyle.Flat,
                                 Font = collected ? this.strikeFont : this.smallFont,
                                 ForeColor = collected ? chipDoneFore : cardText,
-                                Location = new Point(8 + ci * (chipW + chipGap), 48),
+                                Location = new Point(10 + ci * (chipW + chipGap), 51),
                                 Name = string.Format("btnCard_{0:00}_{1}", col.Index, item.Id),
-                                Size = new Size(chipW, 28),
+                                Size = new Size(chipW, 30),
                                 Text = collected ? ("✓ " + item.Name) : item.Name,
                                 TextAlign = ContentAlignment.MiddleCenter,
                                 UseMnemonic = false,
@@ -891,7 +892,7 @@ namespace _4RTools.Forms
                         Font = this.regularFont,
                         ForeColor = mutedText,
                         Location = new Point(12, 24),
-                        Size = new Size(540, 24),
+                        Size = new Size(660, 24),
                         Text = LocalizationManager.T("aureum.no_results"),
                         TextAlign = ContentAlignment.MiddleCenter,
                         UseMnemonic = false

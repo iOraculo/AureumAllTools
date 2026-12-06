@@ -43,13 +43,13 @@ namespace _4RTools.Forms
         {
             this.subject = subject;
             this.FormBorderStyle = FormBorderStyle.None;
-            this.ClientSize = new Size(616, 289);
+            this.ClientSize = new Size(708, 329);
             this.DoubleBuffered = true;
 
-            this.regularFont = FontManager.Get(8.5F, FontStyle.Regular);
-            this.boldFont = FontManager.Get(8.5F, FontStyle.Bold);
-            this.smallFont = FontManager.Get(8F, FontStyle.Regular);
-            this.smallBoldFont = FontManager.Get(8F, FontStyle.Bold);
+            this.regularFont = FontManager.Get(9F, FontStyle.Regular);
+            this.boldFont = FontManager.Get(9F, FontStyle.Bold);
+            this.smallFont = FontManager.Get(8.5F, FontStyle.Regular);
+            this.smallBoldFont = FontManager.Get(8.5F, FontStyle.Bold);
 
             this.aiToolTip = FormUtils.CreateHelpToolTip();
 
@@ -68,20 +68,20 @@ namespace _4RTools.Forms
 
         private void BuildUi()
         {
-            // Card 1: Pasta do RO & Status da Instalacao (6, 4, 604 x 116)
+            // Card 1: Pasta do RO & Status da Instalacao (6, 4, 696 x 128)
             this.cardFolder = new ModernCardPanel
             {
                 Location = new Point(6, 4),
                 Name = "cardAureumAiFolder",
-                Size = new Size(604, 116),
-                CornerRadius = 8
+                Size = new Size(696, 128),
+                CornerRadius = 10
             };
 
             this.lblRoFolder = new Label
             {
                 AutoSize = true,
                 Font = this.smallBoldFont,
-                Location = new Point(12, 10),
+                Location = new Point(14, 10),
                 Name = "lblAureumAiRoFolder",
                 Text = "Pasta do AureumRO / Ragnarok Online:"
             };
@@ -90,9 +90,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDown,
                 Font = this.regularFont,
-                Location = new Point(12, 29),
+                Location = new Point(14, 32),
                 Name = "cbAureumAiRoFolder",
-                Size = new Size(396, 23)
+                Size = new Size(478, 24)
             };
             this.cbRoFolder.SelectedIndexChanged += OnRoCandidateSelected;
             this.cbRoFolder.KeyDown += OnRoFolderKeyDown;
@@ -101,9 +101,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(414, 28),
+                Location = new Point(500, 31),
                 Name = "btnAureumAiBrowse",
-                Size = new Size(88, 25),
+                Size = new Size(92, 26),
                 Text = "Procurar...",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -114,9 +114,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(508, 28),
+                Location = new Point(598, 31),
                 Name = "btnAureumAiOpenFolder",
-                Size = new Size(84, 25),
+                Size = new Size(86, 26),
                 Text = "Abrir Pasta",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -125,7 +125,7 @@ namespace _4RTools.Forms
 
             this.statusDot = new StatusDot
             {
-                Location = new Point(14, 66),
+                Location = new Point(14, 72),
                 Name = "aureumAiStatusDot"
             };
 
@@ -134,9 +134,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.boldFont,
-                Location = new Point(28, 62),
+                Location = new Point(30, 68),
                 Name = "lblAureumAiInstallStatus",
-                Size = new Size(564, 18),
+                Size = new Size(654, 20),
                 Text = "Verificando..."
             };
 
@@ -145,9 +145,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(12, 85),
+                Location = new Point(14, 92),
                 Name = "lblAureumAiUserPath",
-                Size = new Size(580, 24),
+                Size = new Size(670, 28),
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 Text = ""
             };
@@ -160,22 +160,22 @@ namespace _4RTools.Forms
             this.cardFolder.Controls.Add(this.lblInstallStatus);
             this.cardFolder.Controls.Add(this.lblUserAiPath);
 
-            // Card 2: Acoes Principais (6, 126, 604 x 100)
+            // Card 2: Acoes Principais (6, 138, 696 x 112)
             this.cardActions = new ModernCardPanel
             {
-                Location = new Point(6, 126),
+                Location = new Point(6, 138),
                 Name = "cardAureumAiActions",
-                Size = new Size(604, 100),
-                CornerRadius = 8
+                Size = new Size(696, 112),
+                CornerRadius = 10
             };
 
             this.btnOpenWebUi = new Button
             {
                 Cursor = Cursors.Hand,
                 Font = this.boldFont,
-                Location = new Point(12, 14),
+                Location = new Point(14, 16),
                 Name = "btnAureumAiOpenWeb",
-                Size = new Size(256, 36),
+                Size = new Size(300, 38),
                 Text = "Abrir Configurador Visual (AureumAI)",
                 Tag = ThemeManager.PRESERVE_COLORS_TAG,
                 UseMnemonic = false,
@@ -187,9 +187,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallBoldFont,
-                Location = new Point(276, 14),
+                Location = new Point(322, 16),
                 Name = "btnAureumAiInstall",
-                Size = new Size(164, 36),
+                Size = new Size(186, 38),
                 Text = "Instalar / Atualizar Motor",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -200,9 +200,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(446, 14),
+                Location = new Point(516, 16),
                 Name = "btnAureumAiReset",
-                Size = new Size(146, 36),
+                Size = new Size(166, 38),
                 Text = "Reinstalar (Resetar)",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -214,9 +214,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(12, 60),
+                Location = new Point(14, 64),
                 Name = "lblAureumAiInGameHint",
-                Size = new Size(580, 30),
+                Size = new Size(668, 36),
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 Text = "Dica: no jogo, digite /hoai (Homunculo) ou /merai (Mercenario/Espirito) e troque de mapa."
             };
@@ -226,13 +226,13 @@ namespace _4RTools.Forms
             this.cardActions.Controls.Add(this.btnReinstallReset);
             this.cardActions.Controls.Add(this.lblInGameHint);
 
-            // Card 3: Servidor Local & Retorno (6, 232, 604 x 51)
+            // Card 3: Servidor Local & Retorno (6, 256, 696 x 65)
             this.cardFeedback = new ModernCardPanel
             {
-                Location = new Point(6, 232),
+                Location = new Point(6, 256),
                 Name = "cardAureumAiFeedback",
-                Size = new Size(604, 51),
-                CornerRadius = 8
+                Size = new Size(696, 65),
+                CornerRadius = 10
             };
 
             this.lblServerStatus = new Label
@@ -240,9 +240,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(12, 7),
+                Location = new Point(14, 10),
                 Name = "lblAureumAiServerStatus",
-                Size = new Size(580, 17),
+                Size = new Size(668, 20),
                 Text = ""
             };
 
@@ -251,9 +251,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(12, 26),
+                Location = new Point(14, 34),
                 Name = "lblAureumAiLastFeedback",
-                Size = new Size(580, 18),
+                Size = new Size(668, 22),
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 Text = ""
             };

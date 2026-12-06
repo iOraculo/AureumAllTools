@@ -1997,18 +1997,7 @@ namespace _4RTools.Forms
         {
             frm.TopLevel = false;
             frm.FormBorderStyle = FormBorderStyle.None;
-            if (frm.ClientSize.Width >= this.sectionHostPanel.Width - 16)
-            {
-                frm.Dock = DockStyle.Fill;
-            }
-            else
-            {
-                int targetW = Math.Min(this.sectionHostPanel.Width, 624);
-                int targetH = this.sectionHostPanel.Height;
-                frm.Dock = DockStyle.None;
-                frm.Size = new Size(targetW, targetH);
-                frm.Location = new Point(Math.Max(0, (this.sectionHostPanel.Width - targetW) / 2), 0);
-            }
+            frm.Dock = DockStyle.Fill;
             this.sectionHostPanel.Controls.Add(frm);
             this.sectionForms[sectionKey] = frm;
             frm.Show();

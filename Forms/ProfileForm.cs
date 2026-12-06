@@ -43,27 +43,27 @@ namespace _4RTools.Forms
 
         private void NormalizeDesignerControlsLayout()
         {
-            this.Size = new Size(616, 289);
+            this.Size = new Size(708, 329);
 
             this.label1.Location = new Point(16, 10);
-            this.txtProfileName.Location = new Point(16, 29);
-            this.txtProfileName.Size = new Size(228, 22);
+            this.txtProfileName.Location = new Point(16, 30);
+            this.txtProfileName.Size = new Size(254, 23);
 
-            this.btnSave.Location = new Point(252, 27);
-            this.btnSave.Size = new Size(88, 25);
+            this.btnSave.Location = new Point(278, 28);
+            this.btnSave.Size = new Size(94, 27);
 
             this.lblProfilesList.Location = new Point(16, 60);
-            this.lbProfilesList.Location = new Point(16, 79);
-            this.lbProfilesList.Size = new Size(228, 150);
+            this.lbProfilesList.Location = new Point(16, 80);
+            this.lbProfilesList.Size = new Size(254, 176);
 
-            this.btnRemoveProfile.Location = new Point(252, 79);
-            this.btnRemoveProfile.Size = new Size(88, 25);
+            this.btnRemoveProfile.Location = new Point(278, 80);
+            this.btnRemoveProfile.Size = new Size(94, 27);
 
-            this.btnEditProfile.Location = new Point(252, 110);
-            this.btnEditProfile.Size = new Size(88, 25);
+            this.btnEditProfile.Location = new Point(278, 113);
+            this.btnEditProfile.Size = new Size(94, 27);
 
-            this.btnCopy.Location = new Point(252, 141);
-            this.btnCopy.Size = new Size(88, 25);
+            this.btnCopy.Location = new Point(278, 146);
+            this.btnCopy.Size = new Size(94, 27);
         }
 
         public void RefreshTooltips()
@@ -96,9 +96,9 @@ namespace _4RTools.Forms
         {
             this.btnExportProfile = new Button
             {
-                Location = new Point(252, 172),
+                Location = new Point(278, 179),
                 Name = "btnExportProfile",
-                Size = new Size(88, 25),
+                Size = new Size(94, 27),
                 Text = "Export",
                 UseVisualStyleBackColor = true
             };
@@ -106,9 +106,9 @@ namespace _4RTools.Forms
 
             this.btnImportProfile = new Button
             {
-                Location = new Point(252, 203),
+                Location = new Point(278, 212),
                 Name = "btnImportProfile",
-                Size = new Size(88, 25),
+                Size = new Size(94, 27),
                 Text = "Import",
                 UseVisualStyleBackColor = true
             };
@@ -122,9 +122,9 @@ namespace _4RTools.Forms
         {
             this.btnBackupZip = new Button
             {
-                Location = new Point(16, 242),
+                Location = new Point(16, 272),
                 Name = "btnBackupZip",
-                Size = new Size(104, 27),
+                Size = new Size(124, 34),
                 Text = "Backup All (.zip)",
                 UseVisualStyleBackColor = true
             };
@@ -132,9 +132,9 @@ namespace _4RTools.Forms
 
             this.btnRestoreZip = new Button
             {
-                Location = new Point(126, 242),
+                Location = new Point(148, 272),
                 Name = "btnRestoreZip",
-                Size = new Size(112, 27),
+                Size = new Size(124, 34),
                 Text = "Restore (.zip)",
                 UseVisualStyleBackColor = true
             };
@@ -142,9 +142,9 @@ namespace _4RTools.Forms
 
             this.btnCheckConflicts = new Button
             {
-                Location = new Point(244, 242),
+                Location = new Point(280, 272),
                 Name = "btnCheckConflicts",
-                Size = new Size(102, 27),
+                Size = new Size(128, 34),
                 Text = "Key Conflicts",
                 UseVisualStyleBackColor = true
             };
@@ -152,9 +152,9 @@ namespace _4RTools.Forms
 
             this.btnCustomTowns = new Button
             {
-                Location = new Point(352, 242),
+                Location = new Point(416, 272),
                 Name = "btnCustomTowns",
-                Size = new Size(118, 27),
+                Size = new Size(134, 34),
                 Text = "Custom Towns",
                 UseVisualStyleBackColor = true
             };
@@ -162,9 +162,9 @@ namespace _4RTools.Forms
 
             this.btnInspectStatus = new Button
             {
-                Location = new Point(476, 242),
+                Location = new Point(558, 272),
                 Name = "btnInspectStatus",
-                Size = new Size(124, 27),
+                Size = new Size(136, 34),
                 Text = "Inspect Status IDs",
                 UseVisualStyleBackColor = true
             };
@@ -181,9 +181,9 @@ namespace _4RTools.Forms
         {
             GroupBox gbAutoSwitch = new GroupBox
             {
-                Location = new Point(352, 10),
+                Location = new Point(384, 10),
                 Name = "gbAutoSwitchCharacter",
-                Size = new Size(248, 220),
+                Size = new Size(310, 246),
                 TabStop = false,
                 Text = "Auto-Switch by Character"
             };
@@ -191,7 +191,7 @@ namespace _4RTools.Forms
             this.cbAutoSwitch = new CheckBox
             {
                 AutoSize = true,
-                Location = new Point(12, 22),
+                Location = new Point(14, 24),
                 Name = "cbAutoSwitch",
                 Text = "Enable Auto-Switch",
                 UseVisualStyleBackColor = true,
@@ -201,33 +201,33 @@ namespace _4RTools.Forms
 
             this.lblTargetProfile = new Label
             {
-                Location = new Point(12, 47),
+                Location = new Point(14, 52),
                 Name = "lblTargetProfile",
-                Size = new Size(224, 18),
+                Size = new Size(282, 20),
                 Text = "Profile: Default"
             };
 
             Label lblBoundChar = new Label
             {
                 AutoSize = true,
-                Location = new Point(12, 68),
+                Location = new Point(14, 76),
                 Name = "lblBoundChar",
                 Text = "Character Names (comma):"
             };
 
             this.txtBoundCharacter = new TextBox
             {
-                Location = new Point(12, 87),
+                Location = new Point(14, 96),
                 Name = "txtBoundCharacter",
-                Size = new Size(224, 22),
+                Size = new Size(282, 23),
                 Tag = FormUtils.SKIP_RESET_TAG
             };
 
             this.btnUseActiveChar = new Button
             {
-                Location = new Point(12, 115),
+                Location = new Point(14, 126),
                 Name = "btnUseActiveChar",
-                Size = new Size(224, 25),
+                Size = new Size(282, 27),
                 Text = "Use Active Character",
                 UseVisualStyleBackColor = true
             };
@@ -235,9 +235,9 @@ namespace _4RTools.Forms
 
             this.btnSaveBinding = new Button
             {
-                Location = new Point(12, 146),
+                Location = new Point(14, 160),
                 Name = "btnSaveBinding",
-                Size = new Size(108, 25),
+                Size = new Size(136, 27),
                 Text = "Save",
                 UseVisualStyleBackColor = true
             };
@@ -245,9 +245,9 @@ namespace _4RTools.Forms
 
             this.btnClearBinding = new Button
             {
-                Location = new Point(128, 146),
+                Location = new Point(160, 160),
                 Name = "btnClearBinding",
-                Size = new Size(108, 25),
+                Size = new Size(136, 27),
                 Text = "Clear",
                 UseVisualStyleBackColor = true
             };
@@ -255,10 +255,10 @@ namespace _4RTools.Forms
 
             Label lblBindingHint = new Label
             {
-                Font = FontManager.Regular(8F),
-                Location = new Point(12, 177),
+                Font = FontManager.Regular(8.5F),
+                Location = new Point(14, 196),
                 Name = "lblBindingHint",
-                Size = new Size(224, 36),
+                Size = new Size(282, 40),
                 Text = "Auto-loads profile when any listed character is detected (while OFF)."
             };
 

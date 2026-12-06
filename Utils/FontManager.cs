@@ -235,19 +235,19 @@ namespace _4RTools.Utils
                     Button btn = control as Button;
                     if (btn != null && btn.Height <= 24)
                     {
-                        // Keep compact action buttons at 8.5pt max so descenders (p, g, q, y) never clip.
-                        targetSize = Math.Min(8.5F, current.SizeInPoints);
+                        // Keep compact action buttons at 8.5pt so text matches AureumFarm while descenders never clip.
+                        targetSize = 8.5F;
                     }
                     else if (btn != null)
                     {
                         targetSize = current.SizeInPoints < 9F
-                            ? Math.Min(9F, current.SizeInPoints + 0.5F)
+                            ? 9F
                             : current.SizeInPoints;
                     }
                     else
                     {
-                        targetSize = current.SizeInPoints < 9.5F
-                            ? Math.Min(9.5F, current.SizeInPoints + 0.5F)
+                        targetSize = current.SizeInPoints < 9F
+                            ? 9F
                             : current.SizeInPoints;
                     }
 
@@ -264,11 +264,11 @@ namespace _4RTools.Utils
             {
                 if (grid.DefaultCellStyle != null && grid.DefaultCellStyle.Font != null && ShouldUpgradeFont(grid.DefaultCellStyle.Font.FontFamily.Name))
                 {
-                    grid.DefaultCellStyle.Font = Get(grid.DefaultCellStyle.Font.SizeInPoints, grid.DefaultCellStyle.Font.Style);
+                    grid.DefaultCellStyle.Font = Get(Math.Max(8.5F, grid.DefaultCellStyle.Font.SizeInPoints), grid.DefaultCellStyle.Font.Style);
                 }
                 if (grid.ColumnHeadersDefaultCellStyle != null && grid.ColumnHeadersDefaultCellStyle.Font != null && ShouldUpgradeFont(grid.ColumnHeadersDefaultCellStyle.Font.FontFamily.Name))
                 {
-                    grid.ColumnHeadersDefaultCellStyle.Font = Get(grid.ColumnHeadersDefaultCellStyle.Font.SizeInPoints, grid.ColumnHeadersDefaultCellStyle.Font.Style);
+                    grid.ColumnHeadersDefaultCellStyle.Font = Get(Math.Max(8.5F, grid.ColumnHeadersDefaultCellStyle.Font.SizeInPoints), grid.ColumnHeadersDefaultCellStyle.Font.Style);
                 }
             }
 
