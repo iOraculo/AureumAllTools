@@ -303,6 +303,7 @@ namespace _4RTools.Tests
                 farmForm.ApplyCustomThemeStyling();
 
                 Assert.Equal("monitor", farmForm.ActiveSubTab);
+                Assert.Equal("memory", farmForm.ActiveSourceMode);
                 Assert.Single(farmForm.Controls.Find("btnFarmSelectRegion", true));
                 Assert.Single(farmForm.Controls.Find("btnFarmToggleHud", true));
                 farmForm.SelectSubTab("history");
@@ -345,7 +346,15 @@ namespace _4RTools.Tests
                 Assert.Contains("AureumRO", aiForm.Controls.Find("lblAureumAiRoFolder", true)[0].Text);
                 Assert.Contains("Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
                 Assert.Contains("Sync Site", voterForm.Controls.Find("btnVoterSyncSite", true)[0].Text);
+                Assert.Contains("Detect Zeny", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
+
+                farmForm.SetSourceMode("ocr", false);
+                Assert.Equal("ocr", farmForm.ActiveSourceMode);
                 Assert.Contains("Select Area", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
+
+                farmForm.SetSourceMode("memory", false);
+                Assert.Equal("memory", farmForm.ActiveSourceMode);
+                Assert.Contains("Detect Zeny", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
             }
 
             using (MultiAccountShellForm shell = new MultiAccountShellForm())
@@ -528,6 +537,34 @@ namespace _4RTools.Tests
 
             Assert.True(FarmStore.DeleteSession(rec.Id));
             Assert.Empty(FarmStore.LoadSessions());
+
+            // Memory mode: ClientDTO optional zenyAddress, hex parser, buffer scanner, and bypassGlitchFilter
+            ClientDTO dtoWithZeny = new ClientDTO("AureumRO", "Test", "0x010E2A10", "0x010E2A20", "0x010E2A30", null, "0x010E2A40");
+            Assert.Equal("0x010E2A40", dtoWithZeny.zenyAddress);
+            Assert.Equal(0x010E2A40, dtoWithZeny.zenyAddressPointer);
+
+            int parsedHex;
+            Assert.True(FarmCaptureConfig.TryParseHexAddress("0x010E2A40", out parsedHex));
+            Assert.Equal(0x010E2A40, parsedHex);
+            Assert.True(FarmCaptureConfig.TryParseHexAddress("10e2a40", out parsedHex));
+            Assert.Equal(0x010E2A40, parsedHex);
+            Assert.False(FarmCaptureConfig.TryParseHexAddress("invalid_hex", out parsedHex));
+
+            byte[] scanBuffer = new byte[32];
+            byte[] targetBytes = BitConverter.GetBytes(1234567);
+            Buffer.BlockCopy(targetBytes, 0, scanBuffer, 4, 4);
+            Buffer.BlockCopy(targetBytes, 0, scanBuffer, 20, 4);
+            List<int> foundOffsets = Client.ScanBufferForInt32Offsets(scanBuffer, scanBuffer.Length, 1234567);
+            Assert.Equal(new List<int> { 4, 20 }, foundOffsets);
+
+            FarmSessionTracker memTracker = new FarmSessionTracker();
+            memTracker.Start(t0);
+            bool memGlitch;
+            Assert.True(memTracker.FeedReading(1000000L, 1.0, t0, out memGlitch, true));
+            Assert.False(memGlitch);
+            Assert.True(memTracker.FeedReading(85000000L, 1.0, t0.AddSeconds(2), out memGlitch, true));
+            Assert.False(memGlitch);
+            Assert.Equal(85000000L, memTracker.CurrentZeny);
         }
     }
 }

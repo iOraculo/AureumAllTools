@@ -9,6 +9,8 @@ namespace _4RTools.Model.AureumFarm
 {
     public sealed class FarmCaptureConfig
     {
+        public string SourceMode { get; set; }
+        public string ZenyAddressHex { get; set; }
         public int CropX { get; set; }
         public int CropY { get; set; }
         public int CropW { get; set; }
@@ -24,6 +26,8 @@ namespace _4RTools.Model.AureumFarm
 
         public FarmCaptureConfig()
         {
+            this.SourceMode = "memory";
+            this.ZenyAddressHex = string.Empty;
             this.CropX = 138;
             this.CropY = 174;
             this.CropW = 80;
@@ -36,6 +40,26 @@ namespace _4RTools.Model.AureumFarm
             this.PauseInTown = false;
             this.HudX = -1;
             this.HudY = -1;
+        }
+
+        public static bool TryParseHexAddress(string raw, out int address)
+        {
+            address = 0;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+
+            string cleaned = raw.Trim();
+            if (cleaned.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                cleaned = cleaned.Substring(2);
+            }
+
+            int parsed;
+            if (int.TryParse(cleaned, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out parsed) && parsed > 0)
+            {
+                address = parsed;
+                return true;
+            }
+            return false;
         }
 
         public void Apply1080pPreset()
@@ -182,7 +206,7 @@ namespace _4RTools.Model.AureumFarm
             }
         }
 
-        public bool FeedReading(long zeny, double confidence, DateTime utcNow, out bool rejectedAsGlitch)
+        public bool FeedReading(long zeny, double confidence, DateTime utcNow, out bool rejectedAsGlitch, bool bypassGlitchFilter = false)
         {
             rejectedAsGlitch = false;
             if (zeny < 0) return false;
@@ -201,7 +225,7 @@ namespace _4RTools.Model.AureumFarm
                 return true;
             }
 
-            if (this.CurrentZeny > 0)
+            if (!bypassGlitchFilter && this.CurrentZeny > 0)
             {
                 long delta = Math.Abs(zeny - this.CurrentZeny);
                 long maxReasonableJump = Math.Max(5000000L, this.CurrentZeny * 2L);

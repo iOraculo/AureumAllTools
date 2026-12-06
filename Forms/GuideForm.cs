@@ -795,19 +795,19 @@ namespace _4RTools.Forms
                     BadgeSymbol = "$",
                     AccentColor = Color.FromArgb(46, 204, 113),
                     TitlePt = "15. AureumFarm (Calculadora de Zeny/Hora)",
-                    TaglinePt = "Leitor OCR offline direto da tela do jogo, seleção por arraste, Mini-HUD e histórico",
-                    TipPt = "★ Dica: clique em 'Selecionar Área' e arraste um retângulo exatamente em cima dos números do seu Zeny no Alt+V — as coordenadas ficam relativas à janela do RO!",
+                    TaglinePt = "Leitura direta da memória (qualquer resolução/minimizado), Auto-Detector em 2 passos e OCR opcional",
+                    TipPt = "★ Dica: use 'Memória Direta' com o botão 'Detectar Zeny' em 2 passos — depois disso o Zeny/h continua medindo mesmo com o jogo minimizado ou o Alt+V fechado!",
                     TitleEn = "15. AureumFarm (Zeny/Hour Calculator)",
-                    TaglineEn = "Offline game-screen OCR reader, drag-to-select region, floating Mini-HUD, and history",
-                    TipEn = "★ Tip: click 'Select Area' and drag a box directly over your Zeny digits in Alt+V — coordinates track relative to your RO client window!",
+                    TaglineEn = "Direct memory reading (any resolution or minimized), 2-step Auto-Detector, and optional Screen OCR",
+                    TipEn = "★ Tip: use 'Direct Memory' with the 2-step 'Detect Zeny' finder — once set, Zeny/h keeps tracking even with the game minimized or Alt+V closed!",
                     Steps = new List<GuideStepData>
                     {
                         new GuideStepData
                         {
-                            HeadingPt = "▸ Seleção Visual & OCR Offline 100% Nativo",
-                            DescPt = "Funciona sem navegador e sem internet: use 'Selecionar Área' ou o 'Padrão 1080p', confira os dígitos reconhecidos em verde na Prévia 3x e clique em 'Iniciar'.",
-                            HeadingEn = "▸ Visual Region Picker & 100% Native Offline OCR",
-                            DescEn = "Works with zero browser or external dependencies: use 'Select Area' or '1080p Preset', confirm the green digit boxes in the 3x Preview, and click 'Start'."
+                            HeadingPt = "▸ Leitura Direta da Memória (Sem Depender da Tela)",
+                            DescPt = "No modo padrão Memória Direta, clique em 'Detectar Zeny', digite seu Zeny atual, mude 1z+ no jogo (compra/venda) e clique em Filtrar. Você também pode alternar para OCR da Tela quando quiser.",
+                            HeadingEn = "▸ Direct Memory Reading (Resolution Independent)",
+                            DescEn = "In the default Direct Memory mode, click 'Detect Zeny', enter your exact Zeny, gain/spend 1z+ in-game, and click Filter. You can also switch to Screen OCR anytime."
                         },
                         new GuideStepData
                         {

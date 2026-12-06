@@ -16,15 +16,17 @@ namespace _4RTools.Model
         public string nameAddress { get; set; }
         public string mapAddress { get; set; }
         public string statusOffset { get; set; }
+        public string zenyAddress { get; set; }
 
         public int hpAddressPointer { get; set; }
         public int nameAddressPointer { get; set; }
         public int mapAddressPointer { get; set; }
         public int statusOffsetValue { get; set; }
+        public int zenyAddressPointer { get; set; }
 
         public ClientDTO() { }
 
-        public ClientDTO(string name, string description, string hpAddress, string nameAddress, string mapAddress = null, string statusOffset = null)
+        public ClientDTO(string name, string description, string hpAddress, string nameAddress, string mapAddress = null, string statusOffset = null, string zenyAddress = null)
         {
             this.name = name;
             this.description = description;
@@ -32,11 +34,13 @@ namespace _4RTools.Model
             this.nameAddress = nameAddress;
             this.mapAddress = mapAddress;
             this.statusOffset = statusOffset;
+            this.zenyAddress = zenyAddress;
 
             this.hpAddressPointer = Convert.ToInt32(hpAddress, 16);
             this.nameAddressPointer = Convert.ToInt32(nameAddress, 16);
             this.mapAddressPointer = TryParseOptionalHex(mapAddress);
             this.statusOffsetValue = TryParseOptionalHex(statusOffset);
+            this.zenyAddressPointer = TryParseOptionalHex(zenyAddress);
         }
 
         internal static int TryParseOptionalHex(string hex)
@@ -200,8 +204,16 @@ namespace _4RTools.Model
         public int currentNameAddress { get; set; }
         public int currentHPBaseAddress { get; set; }
         public int currentMapAddress { get; set; }
+        private int currentZenyAddress;
         private int statusBufferAddress { get; set; }
+        public int CurrentHpAddress { get { return this.currentHPBaseAddress; } }
+        public int CurrentZenyAddress { get { return this.currentZenyAddress; } }
         public int StatusBufferAddress { get { return this.statusBufferAddress; } }
+
+        public void SetZenyAddress(int address)
+        {
+            this.currentZenyAddress = address;
+        }
         private readonly Stopwatch mapCacheClock = Stopwatch.StartNew();
         private long lastMapReadMs = -10000;
         private long lastMapScanMs = -10000;
@@ -243,6 +255,9 @@ namespace _4RTools.Model
             this.currentHPBaseAddress = Convert.ToInt32(dto.hpAddress, 16);
             this.currentNameAddress = Convert.ToInt32(dto.nameAddress, 16);
             this.currentMapAddress = ClientDTO.TryParseOptionalHex(dto.mapAddress);
+            this.currentZenyAddress = dto.zenyAddressPointer > 0
+                ? dto.zenyAddressPointer
+                : ClientDTO.TryParseOptionalHex(dto.zenyAddress);
             int parsedStatusOffset = dto.statusOffsetValue > 0
                 ? dto.statusOffsetValue
                 : ClientDTO.TryParseOptionalHex(dto.statusOffset);
@@ -295,6 +310,7 @@ namespace _4RTools.Model
                         this.currentHPBaseAddress = matchedTemplate.currentHPBaseAddress;
                         this.currentNameAddress = matchedTemplate.currentNameAddress;
                         this.currentMapAddress = matchedTemplate.currentMapAddress;
+                        this.currentZenyAddress = matchedTemplate.currentZenyAddress;
                         this.statusBufferAddress = matchedTemplate.statusBufferAddress;
                         this.IsSupported = true;
                     }
@@ -303,6 +319,7 @@ namespace _4RTools.Model
                         // Do not block spammers/macros for non-supported versions.
                         this.currentHPBaseAddress = 0;
                         this.currentNameAddress = 0;
+                        this.currentZenyAddress = 0;
                         this.statusBufferAddress = 0;
                         this.IsSupported = false;
                     }
@@ -1461,6 +1478,184 @@ namespace _4RTools.Model
         public uint ReadMaxSp()
         {
             return ReadMemory(this.currentHPBaseAddress + 12);
+        }
+
+        public bool TryReadInt32At(int address, out int value)
+        {
+            value = 0;
+            if (this.disposed || this.PMR == null || !this.PMR.IsOpen || address == 0)
+            {
+                return false;
+            }
+
+            byte[] buffer = new byte[4];
+            int bytesRead;
+            if (!this.PMR.ReadProcessMemory((IntPtr)address, buffer, 4, out bytesRead) || bytesRead < 4)
+            {
+                return false;
+            }
+
+            value = BitConverter.ToInt32(buffer, 0);
+            return true;
+        }
+
+        public bool TryReadZeny(out long zeny)
+        {
+            zeny = 0;
+            int addr = this.currentZenyAddress;
+            int raw;
+            if (this.disposed || this.PMR == null || !this.PMR.IsOpen || addr == 0)
+            {
+                return false;
+            }
+
+            if (!TryReadInt32At(addr, out raw) || raw < 0)
+            {
+                return false;
+            }
+
+            zeny = raw;
+            return true;
+        }
+
+        public static List<int> ScanBufferForInt32Offsets(byte[] buffer, int validLength, int targetValue)
+        {
+            List<int> offsets = new List<int>();
+            if (buffer == null || validLength < 4)
+            {
+                return offsets;
+            }
+
+            int limit = Math.Min(validLength, buffer.Length) - 3;
+            for (int i = 0; i < limit; i += 4)
+            {
+                if (BitConverter.ToInt32(buffer, i) == targetValue)
+                {
+                    offsets.Add(i);
+                }
+            }
+
+            return offsets;
+        }
+
+        public List<int> ScanMemoryForZenyCandidates(int targetZeny)
+        {
+            List<int> results = new List<int>();
+            if (targetZeny < 0 || this.disposed || this.PMR == null || !this.PMR.IsOpen)
+            {
+                return results;
+            }
+
+            long hpAddr = this.currentHPBaseAddress;
+            List<ProcessMemoryReader.MemoryRegion> regions = this.PMR.EnumerateWritableRegions(0x00400000L, 0x7FFE0000L);
+            if (regions.Count == 0 && hpAddr > 0)
+            {
+                long fallbackMin = Math.Max(0x00400000L, hpAddr - 0x80000L);
+                long fallbackMax = hpAddr + 0x80000L;
+                regions.Add(new ProcessMemoryReader.MemoryRegion
+                {
+                    BaseAddress = (IntPtr)fallbackMin,
+                    RegionSize = (int)(fallbackMax - fallbackMin)
+                });
+            }
+
+            regions.Sort(delegate(ProcessMemoryReader.MemoryRegion a, ProcessMemoryReader.MemoryRegion b)
+            {
+                long aAddr = a.BaseAddress.ToInt64();
+                long bAddr = b.BaseAddress.ToInt64();
+                if (hpAddr > 0)
+                {
+                    return Math.Abs(aAddr - hpAddr).CompareTo(Math.Abs(bAddr - hpAddr));
+                }
+                return aAddr.CompareTo(bAddr);
+            });
+
+            const int chunkSize = 65536;
+            const int maxCandidates = 2048;
+            const long maxBytes = 96L * 1024L * 1024L;
+            const long maxDurationMs = 1200L;
+
+            byte[] buffer = new byte[chunkSize];
+            HashSet<int> seen = new HashSet<int>();
+            long bytesTotal = 0;
+            Stopwatch sw = Stopwatch.StartNew();
+
+            for (int r = 0; r < regions.Count && results.Count < maxCandidates; r++)
+            {
+                if (bytesTotal >= maxBytes || sw.ElapsedMilliseconds >= maxDurationMs)
+                {
+                    break;
+                }
+
+                long regStart = regions[r].BaseAddress.ToInt64();
+                long regEnd = regStart + regions[r].RegionSize;
+                long cursor = regStart;
+
+                while (cursor < regEnd && results.Count < maxCandidates)
+                {
+                    if (bytesTotal >= maxBytes || sw.ElapsedMilliseconds >= maxDurationMs)
+                    {
+                        break;
+                    }
+
+                    int toRead = (int)Math.Min(chunkSize, regEnd - cursor);
+                    int bytesRead;
+                    if (this.PMR.ReadProcessMemory((IntPtr)cursor, buffer, toRead, out bytesRead) && bytesRead >= 4)
+                    {
+                        bytesTotal += bytesRead;
+                        List<int> matches = ScanBufferForInt32Offsets(buffer, bytesRead, targetZeny);
+                        for (int i = 0; i < matches.Count && results.Count < maxCandidates; i++)
+                        {
+                            long absAddr = cursor + matches[i];
+                            if (absAddr > int.MaxValue) continue;
+                            int addr32 = (int)absAddr;
+                            if (seen.Add(addr32))
+                            {
+                                results.Add(addr32);
+                            }
+                        }
+                    }
+
+                    cursor += toRead;
+                }
+            }
+
+            results.Sort(delegate(int a, int b)
+            {
+                bool aStatic = a > 0 && a < 0x03000000;
+                bool bStatic = b > 0 && b < 0x03000000;
+                if (aStatic != bStatic)
+                {
+                    return aStatic ? -1 : 1;
+                }
+                if (hpAddr > 0)
+                {
+                    return Math.Abs((long)a - hpAddr).CompareTo(Math.Abs((long)b - hpAddr));
+                }
+                return ((uint)a).CompareTo((uint)b);
+            });
+
+            return results;
+        }
+
+        public List<int> FilterZenyCandidates(List<int> candidates, int newTargetZeny)
+        {
+            List<int> filtered = new List<int>();
+            if (candidates == null || newTargetZeny < 0 || this.disposed || this.PMR == null || !this.PMR.IsOpen)
+            {
+                return filtered;
+            }
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                int val;
+                if (TryReadInt32At(candidates[i], out val) && val == newTargetZeny)
+                {
+                    filtered.Add(candidates[i]);
+                }
+            }
+
+            return filtered;
         }
 
         public uint CurrentBuffStatusCode(int effectStatusIndex)

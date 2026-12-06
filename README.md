@@ -7,7 +7,7 @@
 <br /><br />
 
 [![Plataforma](https://img.shields.io/badge/Windows-.NET%204.7.2-D4AF37?style=for-the-badge&labelColor=120C03)](#compila%C3%A7%C3%A3o-e-testes)
-[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.1.0%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
+[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.2.0%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20EN--US-A67E1A?style=for-the-badge&labelColor=120C03)](#interface-e-identidade-visual)
 
 **Suíte oficial tudo-em-um em um único executável (`AureumTools.exe`) para o [AureumRO](https://aureumro.com/).**  
@@ -25,8 +25,8 @@ Reúne em um só aplicativo nativo Windows: **AureumTools** (Multi-Conta 3 em 1,
 - **Combate & Utilidades:** Autopot + Yggdrasil unificados, Spammer com prioridade de ações, Auto-skill por classe, Consumíveis (Comuns & ROPs), Anti-debuffs, Macros (Troca / Músicas / ATK×DEF), Montaria (Rédea), `@refresh` e Auto-Fuga.
 
 ### 💰 AureumFarm (Calculadora de Farm & Zeny/Hora Offline)
-- **OCR 100% Nativo Offline (zero navegador):** lê o Zeny direto da janela do Ragnarok com prévia ampliada `3x`, ajuste automático de contraste (Otsu + polaridade auto) e filtro anti-glitch.
-- **Seleção Visual na Tela + Mini-HUD:** arraste sobre a área desejada na tela (com coordenadas relativas ao cliente), adicione lucro de drops (`+ Loot`), pause automaticamente em cidades e exporte sessões para CSV.
+- **Leitura Direta da Memória + Auto-Detector em 2 Passos:** lê o Zeny direto do processo do Ragnarok sem depender da posição na tela, resolução, `Alt+V` aberto ou janela visível (funciona minimizado).
+- **OCR Nativo Opcional + Mini-HUD:** também inclui leitor OCR `3x` por região na tela, soma de drops (`+ Loot`), pausa automática em cidades e exportação CSV.
 
 ### ❖ AureumAI v3.1.5 (Embutido)
 - **Motor Lua 5.0/5.1 e Pacotes de Táticas embutidos** dentro de `AureumTools.exe` (`AI_main.lua`, `H_Extra.lua`, `M_Extra.lua`, `Placas_Eden_Tactics.lua`, `Cheffenia_Tactics.lua`, `BioLab_Tactics.lua`, `Instancias_Tactics.lua`, `Farm_AFK_Tactics.lua`).
