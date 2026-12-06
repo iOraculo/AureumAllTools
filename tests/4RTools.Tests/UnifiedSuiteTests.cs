@@ -304,8 +304,12 @@ namespace _4RTools.Tests
 
                 Assert.Equal("monitor", farmForm.ActiveSubTab);
                 Assert.Equal("memory", farmForm.ActiveSourceMode);
-                Assert.Single(farmForm.Controls.Find("btnFarmSelectRegion", true));
+                Assert.Single(farmForm.Controls.Find("btnFarmStartStop", true));
+                Assert.Single(farmForm.Controls.Find("btnFarmPauseResume", true));
+                Assert.Single(farmForm.Controls.Find("btnFarmReset", true));
                 Assert.Single(farmForm.Controls.Find("btnFarmToggleHud", true));
+                Assert.Single(farmForm.Controls.Find("btnFarmSettings", true));
+                Assert.Empty(farmForm.Controls.Find("btnFarmPreset1080p", true));
                 farmForm.SelectSubTab("history");
                 Assert.Equal("history", farmForm.ActiveSubTab);
                 farmForm.SelectSubTab("monitor");
@@ -346,15 +350,15 @@ namespace _4RTools.Tests
                 Assert.Contains("AureumRO", aiForm.Controls.Find("lblAureumAiRoFolder", true)[0].Text);
                 Assert.Contains("Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
                 Assert.Contains("Sync Site", voterForm.Controls.Find("btnVoterSyncSite", true)[0].Text);
-                Assert.Contains("Detect Zeny", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
+                Assert.Contains("Start", farmForm.Controls.Find("btnFarmStartStop", true)[0].Text);
+                Assert.Contains("Reading Settings", farmForm.Controls.Find("btnFarmOpenConfig", true)[0].Text);
 
                 farmForm.SetSourceMode("ocr", false);
                 Assert.Equal("ocr", farmForm.ActiveSourceMode);
-                Assert.Contains("Select Area", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
+                Assert.Contains("Screen OCR", farmForm.Controls.Find("lblFarmSimpleStatus", true)[0].Text);
 
                 farmForm.SetSourceMode("memory", false);
                 Assert.Equal("memory", farmForm.ActiveSourceMode);
-                Assert.Contains("Detect Zeny", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
             }
 
             using (MultiAccountShellForm shell = new MultiAccountShellForm())
@@ -538,10 +542,23 @@ namespace _4RTools.Tests
             Assert.True(FarmStore.DeleteSession(rec.Id));
             Assert.Empty(FarmStore.LoadSessions());
 
-            // Memory mode: ClientDTO optional zenyAddress, hex parser, buffer scanner, and bypassGlitchFilter
+            // Memory mode: ClientDTO optional zenyAddress/zenyOffset, hex parsers, buffer scanner, and bypassGlitchFilter
             ClientDTO dtoWithZeny = new ClientDTO("AureumRO", "Test", "0x010E2A10", "0x010E2A20", "0x010E2A30", null, "0x010E2A40");
             Assert.Equal("0x010E2A40", dtoWithZeny.zenyAddress);
             Assert.Equal(0x010E2A40, dtoWithZeny.zenyAddressPointer);
+
+            Assert.Equal(-0x3AFC, ClientDTO.TryParseSignedOptionalHex("-0x3AFC"));
+            Assert.Equal(0x480, ClientDTO.TryParseSignedOptionalHex("+0x480"));
+            Assert.Equal(0, ClientDTO.TryParseSignedOptionalHex("not_hex"));
+
+            Client clientWithOffset = new Client(new ClientDTO("AureumRO", "Test", "0x01138DDC", "0x0113B000", null, "0x480", null, "-0x3AFC"));
+            Assert.Equal(0x011352E0, clientWithOffset.CurrentZenyAddress);
+
+            Client clientDefaultOffset = new Client(new ClientDTO("AureumRO", "Test", "0x015FF908", "0x01602568", null, "0x480"));
+            Assert.Equal(0x015FF908 + Client.DEFAULT_ZENY_OFFSET, clientDefaultOffset.CurrentZenyAddress);
+
+            Client clientExplicitOverride = new Client(new ClientDTO("AureumRO", "Test", "0x015FF908", "0x01602568", null, "0x480", "0x010E2A40", "-0x3AFC"));
+            Assert.Equal(0x010E2A40, clientExplicitOverride.CurrentZenyAddress);
 
             int parsedHex;
             Assert.True(FarmCaptureConfig.TryParseHexAddress("0x010E2A40", out parsedHex));

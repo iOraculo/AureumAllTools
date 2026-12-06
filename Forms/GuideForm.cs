@@ -795,19 +795,19 @@ namespace _4RTools.Forms
                     BadgeSymbol = "$",
                     AccentColor = Color.FromArgb(46, 204, 113),
                     TitlePt = "15. AureumFarm (Calculadora de Zeny/Hora)",
-                    TaglinePt = "Leitura direta da memória (qualquer resolução/minimizado), Auto-Detector em 2 passos e OCR opcional",
-                    TipPt = "★ Dica: use 'Memória Direta' com o botão 'Detectar Zeny' em 2 passos — depois disso o Zeny/h continua medindo mesmo com o jogo minimizado ou o Alt+V fechado!",
+                    TaglinePt = "Leitura automática e direta da memória, botões visuais limpos, Mini-HUD e histórico",
+                    TipPt = "★ Dica: não precisa configurar nada! O AureumFarm já lê seu Zeny direto da memória do AureumRO (inclusive minimizado). Use o ícone ⚙ apenas se quiser ajustar opções avançadas ou OCR.",
                     TitleEn = "15. AureumFarm (Zeny/Hour Calculator)",
-                    TaglineEn = "Direct memory reading (any resolution or minimized), 2-step Auto-Detector, and optional Screen OCR",
-                    TipEn = "★ Tip: use 'Direct Memory' with the 2-step 'Detect Zeny' finder — once set, Zeny/h keeps tracking even with the game minimized or Alt+V closed!",
+                    TaglineEn = "Automatic direct memory reading, clean visual controls, floating Mini-HUD, and history",
+                    TipEn = "★ Tip: zero setup required! AureumFarm automatically reads your AureumRO Zeny from memory (even minimized). Use the ⚙ button only for advanced memory or OCR options.",
                     Steps = new List<GuideStepData>
                     {
                         new GuideStepData
                         {
-                            HeadingPt = "▸ Leitura Direta da Memória (Sem Depender da Tela)",
-                            DescPt = "No modo padrão Memória Direta, clique em 'Detectar Zeny', digite seu Zeny atual, mude 1z+ no jogo (compra/venda) e clique em Filtrar. Você também pode alternar para OCR da Tela quando quiser.",
-                            HeadingEn = "▸ Direct Memory Reading (Resolution Independent)",
-                            DescEn = "In the default Direct Memory mode, click 'Detect Zeny', enter your exact Zeny, gain/spend 1z+ in-game, and click Filter. You can also switch to Screen OCR anytime."
+                            HeadingPt = "▸ Leitura Automática Direto do Jogo",
+                            DescPt = "Selecione seu cliente na barra superior e veja seu personagem, mapa e Zeny atualizados automaticamente. Clique em Iniciar para cronometrar o Zeny/hora, ou abra ⚙ para configurações avançadas/OCR.",
+                            HeadingEn = "▸ Automatic In-Game Balance & Farm Tracking",
+                            DescEn = "Select your client in the top bar to see character, map, and live Zeny immediately. Click Start to track Zeny/hour, or open ⚙ for advanced memory or OCR settings."
                         },
                         new GuideStepData
                         {

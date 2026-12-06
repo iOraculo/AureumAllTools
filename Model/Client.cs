@@ -17,16 +17,18 @@ namespace _4RTools.Model
         public string mapAddress { get; set; }
         public string statusOffset { get; set; }
         public string zenyAddress { get; set; }
+        public string zenyOffset { get; set; }
 
         public int hpAddressPointer { get; set; }
         public int nameAddressPointer { get; set; }
         public int mapAddressPointer { get; set; }
         public int statusOffsetValue { get; set; }
         public int zenyAddressPointer { get; set; }
+        public int zenyOffsetValue { get; set; }
 
         public ClientDTO() { }
 
-        public ClientDTO(string name, string description, string hpAddress, string nameAddress, string mapAddress = null, string statusOffset = null, string zenyAddress = null)
+        public ClientDTO(string name, string description, string hpAddress, string nameAddress, string mapAddress = null, string statusOffset = null, string zenyAddress = null, string zenyOffset = null)
         {
             this.name = name;
             this.description = description;
@@ -35,12 +37,14 @@ namespace _4RTools.Model
             this.mapAddress = mapAddress;
             this.statusOffset = statusOffset;
             this.zenyAddress = zenyAddress;
+            this.zenyOffset = zenyOffset;
 
             this.hpAddressPointer = Convert.ToInt32(hpAddress, 16);
             this.nameAddressPointer = Convert.ToInt32(nameAddress, 16);
             this.mapAddressPointer = TryParseOptionalHex(mapAddress);
             this.statusOffsetValue = TryParseOptionalHex(statusOffset);
             this.zenyAddressPointer = TryParseOptionalHex(zenyAddress);
+            this.zenyOffsetValue = TryParseSignedOptionalHex(zenyOffset);
         }
 
         internal static int TryParseOptionalHex(string hex)
@@ -58,6 +62,44 @@ namespace _4RTools.Model
             {
                 return 0;
             }
+        }
+
+        public static int TryParseSignedOptionalHex(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return 0;
+            }
+
+            string text = raw.Trim();
+            bool negative = false;
+            if (text.StartsWith("-", StringComparison.Ordinal))
+            {
+                negative = true;
+                text = text.Substring(1).TrimStart();
+            }
+            else if (text.StartsWith("+", StringComparison.Ordinal))
+            {
+                text = text.Substring(1).TrimStart();
+            }
+
+            if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                text = text.Substring(2);
+            }
+
+            if (string.IsNullOrEmpty(text))
+            {
+                return 0;
+            }
+
+            int magnitude;
+            if (!int.TryParse(text, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out magnitude))
+            {
+                return 0;
+            }
+
+            return negative ? -magnitude : magnitude;
         }
     }
 
@@ -197,6 +239,7 @@ namespace _4RTools.Model
 
         public const int DEFAULT_STATUS_BUFFER_OFFSET = 0x474;
         public const int RAGEXE_2022_STATUS_BUFFER_OFFSET = 0x480;
+        public const int DEFAULT_ZENY_OFFSET = -0x3AFC;
 
         public Process process { get; private set; }
         public string processName { get; private set; }
@@ -246,6 +289,10 @@ namespace _4RTools.Model
             this.processName = processName;
             int resolvedOffset = statusOffset > 0 ? statusOffset : DEFAULT_STATUS_BUFFER_OFFSET;
             this.statusBufferAddress = currentHPBaseAddress + resolvedOffset;
+            long candidateZeny = (long)currentHPBaseAddress + DEFAULT_ZENY_OFFSET;
+            this.currentZenyAddress = (currentHPBaseAddress > 0 && candidateZeny > 0 && candidateZeny <= int.MaxValue)
+                ? (int)candidateZeny
+                : 0;
             this.IsSupported = currentHPBaseAddress != 0;
         }
 
@@ -255,9 +302,26 @@ namespace _4RTools.Model
             this.currentHPBaseAddress = Convert.ToInt32(dto.hpAddress, 16);
             this.currentNameAddress = Convert.ToInt32(dto.nameAddress, 16);
             this.currentMapAddress = ClientDTO.TryParseOptionalHex(dto.mapAddress);
-            this.currentZenyAddress = dto.zenyAddressPointer > 0
+            int explicitZeny = dto.zenyAddressPointer > 0
                 ? dto.zenyAddressPointer
                 : ClientDTO.TryParseOptionalHex(dto.zenyAddress);
+            if (explicitZeny > 0)
+            {
+                this.currentZenyAddress = explicitZeny;
+            }
+            else if (this.currentHPBaseAddress > 0)
+            {
+                int parsedZenyOffset = dto.zenyOffsetValue != 0
+                    ? dto.zenyOffsetValue
+                    : ClientDTO.TryParseSignedOptionalHex(dto.zenyOffset);
+                int resolvedZenyOffset = parsedZenyOffset != 0 ? parsedZenyOffset : DEFAULT_ZENY_OFFSET;
+                long candidateZeny = (long)this.currentHPBaseAddress + resolvedZenyOffset;
+                this.currentZenyAddress = (candidateZeny > 0 && candidateZeny <= int.MaxValue) ? (int)candidateZeny : 0;
+            }
+            else
+            {
+                this.currentZenyAddress = 0;
+            }
             int parsedStatusOffset = dto.statusOffsetValue > 0
                 ? dto.statusOffsetValue
                 : ClientDTO.TryParseOptionalHex(dto.statusOffset);

@@ -310,7 +310,7 @@ namespace _4RTools.Forms
             this.SuspendLayout();
             try
             {
-                this.ClientSize = new Size(868, 676);
+                this.ClientSize = new Size(960, 716);
                 this.headerToolTip = FormUtils.CreateHelpToolTip();
 
                 // Remove legacy Designer layout containers while keeping reusable Designer controls intact.
@@ -334,12 +334,12 @@ namespace _4RTools.Forms
 
                 LoadBrandLogos();
 
-                // 1. Topbar (0, 0, 868 x 64)
+                // 1. Topbar (0, 0, 960 x 64)
                 this.panelTopBar = new Panel
                 {
                     Location = new Point(0, 0),
                     Name = "panelTopBar",
-                    Size = new Size(868, 64),
+                    Size = new Size(960, 64),
                     Tag = ThemeManager.TAG_TOPBAR
                 };
 
@@ -394,21 +394,21 @@ namespace _4RTools.Forms
                 this.processCB.DropDownStyle = ComboBoxStyle.DropDownList;
                 this.processCB.Font = uiRegularFont;
                 this.processCB.Location = new Point(222, 27);
-                this.processCB.Size = new Size(194, 24);
+                this.processCB.Size = new Size(224, 24);
 
                 this.btnRefresh.Cursor = Cursors.Hand;
                 this.btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
-                this.btnRefresh.Location = new Point(420, 26);
+                this.btnRefresh.Location = new Point(450, 26);
                 this.btnRefresh.Size = new Size(28, 25);
 
                 // Reparent profile selector controls
                 this.labelProfile.Font = uiBoldFont;
-                this.labelProfile.Location = new Point(460, 7);
+                this.labelProfile.Location = new Point(492, 7);
 
                 this.profileCB.DropDownStyle = ComboBoxStyle.DropDownList;
                 this.profileCB.Font = uiRegularFont;
-                this.profileCB.Location = new Point(460, 27);
-                this.profileCB.Size = new Size(172, 24);
+                this.profileCB.Location = new Point(492, 27);
+                this.profileCB.Size = new Size(192, 24);
 
                 // Compact preferences block
                 this.cbUseBuffsInTown = new CheckBox
@@ -417,7 +417,7 @@ namespace _4RTools.Forms
                     Checked = true,
                     Cursor = Cursors.Hand,
                     Font = uiRegularFont,
-                    Location = new Point(650, 30),
+                    Location = new Point(700, 30),
                     Name = "cbUseBuffsInTown",
                     Text = "Pause in towns",
                     UseVisualStyleBackColor = true,
@@ -427,7 +427,7 @@ namespace _4RTools.Forms
 
                 this.btnThemeToggle = new ThemeToggleButton
                 {
-                    Location = new Point(818, 22),
+                    Location = new Point(910, 22),
                     Name = "btnThemeToggle",
                     Size = new Size(34, 32),
                     Tag = FormUtils.SKIP_RESET_TAG
@@ -447,14 +447,14 @@ namespace _4RTools.Forms
                 this.panelTopBar.Controls.Add(this.profileCB);
                 this.panelTopBar.Controls.Add(this.cbUseBuffsInTown);
                 this.panelTopBar.Controls.Add(this.btnThemeToggle);
-                this.panelTopBar.Controls.Add(CreateDivider(new Point(0, 63), new Size(868, 1)));
+                this.panelTopBar.Controls.Add(CreateDivider(new Point(0, 63), new Size(960, 1)));
 
-                // 2. Left Sidebar (0, 64, 208 x 582)
+                // 2. Left Sidebar (0, 64, 208 x 622)
                 this.panelSidebar = new Panel
                 {
                     Location = new Point(0, 64),
                     Name = "panelSidebar",
-                    Size = new Size(208, 582),
+                    Size = new Size(208, 622),
                     Tag = ThemeManager.TAG_SIDEBAR
                 };
 
@@ -503,7 +503,7 @@ namespace _4RTools.Forms
                 // Live Session Summary Card anchored at the bottom of the sidebar
                 this.cardQuickStatus = new ModernCardPanel
                 {
-                    Location = new Point(10, 476),
+                    Location = new Point(10, 516),
                     Name = "cardQuickStatus",
                     Size = new Size(188, 92)
                 };
@@ -555,43 +555,43 @@ namespace _4RTools.Forms
                 this.cardQuickStatus.Controls.Add(this.lblSessionClient);
 
                 this.panelSidebar.Controls.Add(this.cardQuickStatus);
-                this.panelSidebar.Controls.Add(CreateDivider(new Point(207, 0), new Size(1, 582)));
+                this.panelSidebar.Controls.Add(CreateDivider(new Point(207, 0), new Size(1, 622)));
 
-                // 3. Dashboard Row - Card 1: Unified Autopot & Yggdrasil (222, 76, 346 x 198)
+                // 3. Dashboard Row - Card 1: Unified Autopot & Yggdrasil (222, 76, 392 x 198)
                 this.cardAutopot = new ModernCardPanel
                 {
                     Location = new Point(222, 76),
                     Name = "cardAutopot",
-                    Size = new Size(346, 198)
+                    Size = new Size(392, 198)
                 };
 
                 this.autopotHostPanel = new Panel
                 {
-                    Location = new Point(8, 6),
+                    Location = new Point(31, 6),
                     Name = "autopotHostPanel",
                     Size = new Size(330, 90)
                 };
 
                 this.autopotYggHostPanel = new Panel
                 {
-                    Location = new Point(8, 102),
+                    Location = new Point(31, 102),
                     Name = "autopotYggHostPanel",
                     Size = new Size(330, 90)
                 };
 
                 this.cardAutopot.Controls.Add(this.autopotHostPanel);
-                this.cardAutopot.Controls.Add(CreateDivider(new Point(14, 99), new Size(318, 1)));
+                this.cardAutopot.Controls.Add(CreateDivider(new Point(14, 99), new Size(364, 1)));
                 this.cardAutopot.Controls.Add(this.autopotYggHostPanel);
 
-                // 4. Dashboard Row - Card 2: ON/OFF & Live Vitals (578, 76, 276 x 198)
+                // 4. Dashboard Row - Card 2: ON/OFF & Live Vitals (624, 76, 322 x 198)
                 this.cardStatus = new ModernCardPanel
                 {
-                    Location = new Point(578, 76),
+                    Location = new Point(624, 76),
                     Name = "cardStatus",
-                    Size = new Size(276, 198)
+                    Size = new Size(322, 198)
                 };
 
-                this.OnOffPanel.Location = new Point(12, 6);
+                this.OnOffPanel.Location = new Point(35, 6);
                 this.OnOffPanel.Size = new Size(252, 116);
 
                 this.statusDot = new StatusDot
@@ -608,36 +608,36 @@ namespace _4RTools.Forms
                 this.characterName.AutoSize = false;
                 this.characterName.Font = charNameFont;
                 this.characterName.Location = new Point(110, 131);
-                this.characterName.Size = new Size(152, 19);
+                this.characterName.Size = new Size(198, 19);
 
                 this.hpBar = new VitalBar("HP", Color.FromArgb(220, 76, 76))
                 {
                     Location = new Point(14, 154),
                     Name = "hpBar",
-                    Size = new Size(248, 17)
+                    Size = new Size(294, 17)
                 };
 
                 this.spBar = new VitalBar("SP", Color.FromArgb(66, 135, 245))
                 {
                     Location = new Point(14, 175),
                     Name = "spBar",
-                    Size = new Size(248, 17)
+                    Size = new Size(294, 17)
                 };
 
                 this.cardStatus.Controls.Add(this.OnOffPanel);
-                this.cardStatus.Controls.Add(CreateDivider(new Point(14, 126), new Size(248, 1)));
+                this.cardStatus.Controls.Add(CreateDivider(new Point(14, 126), new Size(294, 1)));
                 this.cardStatus.Controls.Add(this.statusDot);
                 this.cardStatus.Controls.Add(this.lblCharacterName);
                 this.cardStatus.Controls.Add(this.characterName);
                 this.cardStatus.Controls.Add(this.hpBar);
                 this.cardStatus.Controls.Add(this.spBar);
 
-                // 5. Active Section Card (222, 284, 632 x 352)
+                // 5. Active Section Card (222, 284, 724 x 392)
                 this.cardSection = new ModernCardPanel
                 {
                     Location = new Point(222, 284),
                     Name = "cardSection",
-                    Size = new Size(632, 352)
+                    Size = new Size(724, 392)
                 };
 
                 this.lblSectionTitle = new Label
@@ -647,7 +647,7 @@ namespace _4RTools.Forms
                     Font = sectionTitleFont,
                     Location = new Point(14, 9),
                     Name = "lblSectionTitle",
-                    Size = new Size(604, 22),
+                    Size = new Size(696, 22),
                     UseMnemonic = false
                 };
 
@@ -658,7 +658,7 @@ namespace _4RTools.Forms
                     Font = sectionSubtitleFont,
                     Location = new Point(14, 32),
                     Name = "lblSectionSubtitle",
-                    Size = new Size(604, 18),
+                    Size = new Size(696, 18),
                     Tag = ThemeManager.TAG_MUTED_TEXT,
                     UseMnemonic = false
                 };
@@ -667,20 +667,20 @@ namespace _4RTools.Forms
                 {
                     Location = new Point(8, 55),
                     Name = "sectionHostPanel",
-                    Size = new Size(616, 289)
+                    Size = new Size(708, 329)
                 };
 
                 this.cardSection.Controls.Add(this.lblSectionTitle);
                 this.cardSection.Controls.Add(this.lblSectionSubtitle);
-                this.cardSection.Controls.Add(CreateDivider(new Point(14, 52), new Size(604, 1)));
+                this.cardSection.Controls.Add(CreateDivider(new Point(14, 52), new Size(696, 1)));
                 this.cardSection.Controls.Add(this.sectionHostPanel);
 
-                // 6. Modern Footer (0, 646, 868 x 30)
+                // 6. Modern Footer (0, 686, 960 x 30)
                 this.panelModernFooter = new Panel
                 {
-                    Location = new Point(0, 646),
+                    Location = new Point(0, 686),
                     Name = "panelModernFooter",
-                    Size = new Size(868, 30),
+                    Size = new Size(960, 30),
                     Tag = ThemeManager.TAG_FOOTER
                 };
 
@@ -694,7 +694,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Font = uiRegularFont,
                     LinkBehavior = LinkBehavior.HoverUnderline,
-                    Location = new Point(628, 7),
+                    Location = new Point(720, 7),
                     Name = "lblLinkWebsite",
                     Text = "Site"
                 };
@@ -705,7 +705,7 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Font = uiRegularFont,
                     LinkBehavior = LinkBehavior.HoverUnderline,
-                    Location = new Point(688, 7),
+                    Location = new Point(780, 7),
                     Name = "lblLinkWiki",
                     Text = "Wiki"
                 };
@@ -714,7 +714,7 @@ namespace _4RTools.Forms
                 this.lblLinkDiscord.AutoSize = true;
                 this.lblLinkDiscord.Font = uiRegularFont;
                 this.lblLinkDiscord.LinkBehavior = LinkBehavior.HoverUnderline;
-                this.lblLinkDiscord.Location = new Point(734, 7);
+                this.lblLinkDiscord.Location = new Point(826, 7);
                 this.lblLinkDiscord.Text = "Discord";
 
                 this.lblLinkGithub = new LinkLabel
@@ -722,13 +722,13 @@ namespace _4RTools.Forms
                     AutoSize = true,
                     Font = uiRegularFont,
                     LinkBehavior = LinkBehavior.HoverUnderline,
-                    Location = new Point(798, 7),
+                    Location = new Point(890, 7),
                     Name = "lblLinkGithub",
                     Text = "GitHub"
                 };
                 this.lblLinkGithub.LinkClicked += lblLinkGithub_LinkClicked;
 
-                this.panelModernFooter.Controls.Add(CreateDivider(new Point(0, 0), new Size(868, 1)));
+                this.panelModernFooter.Controls.Add(CreateDivider(new Point(0, 0), new Size(960, 1)));
                 this.panelModernFooter.Controls.Add(this.lbPowered);
                 this.panelModernFooter.Controls.Add(this.lblLinkWebsite);
                 this.panelModernFooter.Controls.Add(this.lblLinkWiki);
@@ -1997,7 +1997,17 @@ namespace _4RTools.Forms
         {
             frm.TopLevel = false;
             frm.FormBorderStyle = FormBorderStyle.None;
-            frm.Dock = DockStyle.Fill;
+            if (frm.ClientSize.Width >= this.sectionHostPanel.Width - 16)
+            {
+                frm.Dock = DockStyle.Fill;
+            }
+            else
+            {
+                frm.Dock = DockStyle.None;
+                frm.Location = new Point(
+                    Math.Max(0, (this.sectionHostPanel.Width - frm.Width) / 2),
+                    Math.Max(0, (this.sectionHostPanel.Height - frm.Height) / 2));
+            }
             this.sectionHostPanel.Controls.Add(frm);
             this.sectionForms[sectionKey] = frm;
             frm.Show();

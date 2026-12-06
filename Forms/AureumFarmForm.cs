@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
@@ -51,77 +52,52 @@ namespace _4RTools.Forms
         private readonly Font boldFont;
         private readonly Font smallFont;
         private readonly Font smallBoldFont;
-        private readonly Font bigRateFont;
+        private readonly Font heroRateFont;
+        private readonly Font timerFont;
+        private readonly Font charNameFont;
+        private readonly Font zenyHeroFont;
 
         // Top tabs & header buttons
         private SegmentedTabButton btnSubMonitor;
         private SegmentedTabButton btnSubHistory;
         private Button btnToggleHud;
         private Button btnSaveSession;
+        private Button btnSettings;
 
         private Panel panelMonitor;
         private Panel panelHistory;
 
-        // Monitor Stats Card
+        // 1. Hero Stats Card
         private ModernCardPanel cardStats;
         private Label lblZphBig;
         private Label lblZphShort;
         private Label lblStateBadge;
         private Label lblTimerBig;
+        private Panel pnlStatsDivider;
         private Label lblSubStats;
 
-        // Monitor Toolbar
-        private Button btnSelectRegion;
+        // 2. Visual Action Row
         private Button btnStartStop;
         private Button btnPauseResume;
         private Button btnResetFarm;
         private Button btnAddLoot;
         private Button btnManualZeny;
-        private Button btnPreset1080p;
-
-        // Capture Config Card
-        private ModernCardPanel cardCaptureConfig;
-        private RadioButton rbModeMemory;
-        private RadioButton rbModeOcr;
-
-        private Panel pnlMemoryConfig;
-        private Label lblMemAddr;
-        private TextBox txtMemAddr;
-        private Button btnApplyMemAddr;
-        private Button btnCopyMemAddr;
-        private Label lblMemNote;
-
-        private Panel pnlOcrConfig;
-        private CheckBox chkRelativeClient;
-        private Label lblCoordX;
-        private NumericUpDown numX;
-        private Label lblCoordY;
-        private NumericUpDown numY;
-        private Label lblCoordW;
-        private NumericUpDown numW;
-        private Label lblCoordH;
-        private NumericUpDown numH;
-        private Label lblThreshold;
-        private NumericUpDown numThreshold;
-        private CheckBox chkAutoThreshold;
-        private CheckBox chkInvertOcr;
-
         private Label lblInterval;
         private NumericUpDown numIntervalSec;
         private CheckBox chkPauseInTown;
-        private Label lblOcrStatus;
 
-        // Preview / Telemetry Card
-        private ModernCardPanel cardPreview;
-        private Label lblPreviewHeader;
-        private Label lblLastRead;
-        private Panel pnlMemoryTelemetry;
-        private Label lblMemClientState;
-        private Label lblMemAddressDetail;
-        private Label lblMemLiveValue;
-        private PictureBox pbPreview;
-        private Button btnTestCapture;
-        private Label lblClientAttachInfo;
+        // 3. Clean Player & Zeny Card
+        private ModernCardPanel cardPlayer;
+        private StatusDot playerStatusDot;
+        private Label lblCharName;
+        private Label lblMapInfo;
+        private Label lblSimpleStatus;
+        private Button btnOpenConfig;
+        private Panel pnlPlayerVerticalDivider;
+        private Label lblZenyCaption;
+        private Button btnRefreshNow;
+        private Label lblLiveZeny;
+        private Label lblSessionDelta;
 
         // History Panel
         private Label lblHistorySummary;
@@ -129,6 +105,9 @@ namespace _4RTools.Forms
         private Button btnDeleteSession;
         private Button btnClearHistory;
         private DataGridView dgvHistory;
+
+        // Optional live OCR preview thumbnail shown inside the Advanced Settings dialog
+        private PictureBox modalPreviewBox;
 
         private FarmMiniHudForm miniHud;
         private System.Windows.Forms.Timer uiTickTimer;
@@ -139,6 +118,11 @@ namespace _4RTools.Forms
         private string liveMapCode = string.Empty;
         private string liveCharacterName = string.Empty;
         private bool liveInTown;
+        private long passiveLiveZeny;
+        private bool hasPassiveLiveZeny;
+        private string customStatusNotice = string.Empty;
+        private bool customStatusNoticeIsWarning;
+        private int passivePollTickCounter;
         private int isOcrBusy;
         private bool isPopulatingUi;
 
@@ -156,14 +140,17 @@ namespace _4RTools.Forms
             this.savedSessions = FarmStore.LoadSessions();
 
             this.FormBorderStyle = FormBorderStyle.None;
-            this.ClientSize = new Size(616, 289);
+            this.ClientSize = new Size(708, 329);
             this.DoubleBuffered = true;
 
-            this.regularFont = FontManager.Get(8.5F, FontStyle.Regular);
-            this.boldFont = FontManager.Get(8.5F, FontStyle.Bold);
-            this.smallFont = FontManager.Get(8F, FontStyle.Regular);
-            this.smallBoldFont = FontManager.Get(8F, FontStyle.Bold);
-            this.bigRateFont = FontManager.Get(12.5F, FontStyle.Bold);
+            this.regularFont = FontManager.Get(9F, FontStyle.Regular);
+            this.boldFont = FontManager.Get(9F, FontStyle.Bold);
+            this.smallFont = FontManager.Get(8.5F, FontStyle.Regular);
+            this.smallBoldFont = FontManager.Get(8.5F, FontStyle.Bold);
+            this.heroRateFont = FontManager.Get(16F, FontStyle.Bold);
+            this.timerFont = FontManager.Get(15F, FontStyle.Bold);
+            this.charNameFont = FontManager.Get(13F, FontStyle.Bold);
+            this.zenyHeroFont = FontManager.Get(20F, FontStyle.Bold);
 
             this.farmToolTip = FormUtils.CreateHelpToolTip();
 
@@ -171,7 +158,7 @@ namespace _4RTools.Forms
             LoadConfigToControls();
 
             this.uiTickTimer = new System.Windows.Forms.Timer { Interval = 500 };
-            this.uiTickTimer.Tick += delegate { RefreshStatsDisplay(); };
+            this.uiTickTimer.Tick += OnUiTick;
             this.uiTickTimer.Start();
 
             this.captureTimer = new System.Windows.Forms.Timer
@@ -196,8 +183,24 @@ namespace _4RTools.Forms
             ApplyLocalizedTexts();
             SelectSubTab("monitor");
             RefreshHistoryGrid();
+            RefreshPassiveClientState();
             RefreshStatsDisplay();
             ApplyCustomThemeStyling();
+        }
+
+        private void OnUiTick(object sender, EventArgs e)
+        {
+            if (this.IsDisposed) return;
+            this.passivePollTickCounter++;
+            if (this.passivePollTickCounter >= 4)
+            {
+                this.passivePollTickCounter = 0;
+                if (!this.tracker.IsRunning)
+                {
+                    RefreshPassiveClientState();
+                }
+            }
+            RefreshStatsDisplay();
         }
 
         private void BuildUi()
@@ -206,7 +209,7 @@ namespace _4RTools.Forms
             {
                 Location = new Point(6, 4),
                 Name = "btnFarmSubMonitor",
-                Size = new Size(148, 25),
+                Size = new Size(148, 26),
                 IsActive = true
             };
             this.btnSubMonitor.Click += (s, e) => SelectSubTab("monitor");
@@ -215,7 +218,7 @@ namespace _4RTools.Forms
             {
                 Location = new Point(160, 4),
                 Name = "btnFarmSubHistory",
-                Size = new Size(148, 25),
+                Size = new Size(148, 26),
                 IsActive = false
             };
             this.btnSubHistory.Click += (s, e) => SelectSubTab("history");
@@ -223,33 +226,51 @@ namespace _4RTools.Forms
             this.btnToggleHud = new Button
             {
                 Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
                 Font = this.smallBoldFont,
-                Location = new Point(406, 4),
+                Location = new Point(446, 4),
                 Name = "btnFarmToggleHud",
-                Size = new Size(92, 25),
+                Size = new Size(92, 26),
                 Text = "Mini-HUD",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnToggleHud.Click += (s, e) => ToggleMiniHud();
 
             this.btnSaveSession = new Button
             {
                 Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
                 Font = this.smallBoldFont,
-                Location = new Point(504, 4),
+                Location = new Point(544, 4),
                 Name = "btnFarmSaveSession",
-                Size = new Size(106, 25),
+                Size = new Size(118, 26),
                 Text = "Salvar Sessão",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnSaveSession.Click += OnSaveSessionClicked;
+
+            this.btnSettings = new Button
+            {
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallBoldFont,
+                Location = new Point(668, 4),
+                Name = "btnFarmSettings",
+                Size = new Size(34, 26),
+                Text = string.Empty,
+                UseMnemonic = false,
+                UseVisualStyleBackColor = false
+            };
+            this.btnSettings.Paint += PaintGearButtonGlyph;
+            this.btnSettings.Click += (s, e) => OpenAdvancedConfigDialog();
 
             this.Controls.Add(this.btnSubMonitor);
             this.Controls.Add(this.btnSubHistory);
             this.Controls.Add(this.btnToggleHud);
             this.Controls.Add(this.btnSaveSession);
+            this.Controls.Add(this.btnSettings);
 
             BuildMonitorPanel();
             BuildHistoryPanel();
@@ -259,29 +280,30 @@ namespace _4RTools.Forms
         {
             this.panelMonitor = new Panel
             {
-                Location = new Point(0, 32),
+                Location = new Point(0, 34),
                 Name = "panelFarmMonitor",
-                Size = new Size(616, 257),
+                Size = new Size(708, 295),
                 Visible = true
             };
 
-            // 1. Live Stats Card (6, 2, 604 x 58)
+            // 1. Hero Stats Card (6, 2, 696 x 84)
             this.cardStats = new ModernCardPanel
             {
                 Location = new Point(6, 2),
                 Name = "cardFarmStats",
-                Size = new Size(604, 58),
-                CornerRadius = 8
+                Size = new Size(696, 84),
+                CornerRadius = 10
             };
 
             this.lblZphBig = new Label
             {
                 AutoSize = false,
-                Font = this.bigRateFont,
-                Location = new Point(10, 6),
+                Font = this.heroRateFont,
+                Location = new Point(16, 8),
                 Name = "lblFarmZphBig",
-                Size = new Size(210, 24),
+                Size = new Size(254, 32),
                 Text = "0 z/h",
+                TextAlign = ContentAlignment.MiddleLeft,
                 Tag = ThemeManager.PRESERVE_COLORS_TAG,
                 UseMnemonic = false
             };
@@ -289,11 +311,12 @@ namespace _4RTools.Forms
             this.lblZphShort = new Label
             {
                 AutoSize = false,
-                Font = this.boldFont,
-                Location = new Point(222, 10),
+                Font = FontManager.Get(10F, FontStyle.Bold),
+                Location = new Point(272, 13),
                 Name = "lblFarmZphShort",
-                Size = new Size(106, 18),
+                Size = new Size(134, 22),
                 Text = "(0/h)",
+                TextAlign = ContentAlignment.MiddleLeft,
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 UseMnemonic = false
             };
@@ -302,9 +325,9 @@ namespace _4RTools.Forms
             {
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(352, 9),
+                Location = new Point(414, 13),
                 Name = "lblFarmStateBadge",
-                Size = new Size(124, 18),
+                Size = new Size(134, 22),
                 Text = "PARADO",
                 TextAlign = ContentAlignment.MiddleRight,
                 Tag = ThemeManager.PRESERVE_COLORS_TAG,
@@ -314,13 +337,20 @@ namespace _4RTools.Forms
             this.lblTimerBig = new Label
             {
                 AutoSize = false,
-                Font = this.bigRateFont,
-                Location = new Point(482, 6),
+                Font = this.timerFont,
+                Location = new Point(552, 9),
                 Name = "lblFarmTimerBig",
-                Size = new Size(112, 24),
+                Size = new Size(128, 30),
                 Text = "00:00:00",
                 TextAlign = ContentAlignment.MiddleRight,
                 UseMnemonic = false
+            };
+
+            this.pnlStatsDivider = new Panel
+            {
+                Location = new Point(16, 48),
+                Size = new Size(664, 1),
+                Tag = ThemeManager.PRESERVE_COLORS_TAG
             };
 
             this.lblSubStats = new Label
@@ -328,10 +358,11 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(10, 34),
+                Location = new Point(16, 56),
                 Name = "lblFarmSubStats",
-                Size = new Size(584, 18),
+                Size = new Size(664, 20),
                 Text = "",
+                TextAlign = ContentAlignment.MiddleLeft,
                 UseMnemonic = false
             };
 
@@ -339,467 +370,269 @@ namespace _4RTools.Forms
             this.cardStats.Controls.Add(this.lblZphShort);
             this.cardStats.Controls.Add(this.lblStateBadge);
             this.cardStats.Controls.Add(this.lblTimerBig);
+            this.cardStats.Controls.Add(this.pnlStatsDivider);
             this.cardStats.Controls.Add(this.lblSubStats);
 
-            // 2. Action Toolbar (6..610, y = 64, height = 26)
-            this.btnSelectRegion = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(6, 64),
-                Name = "btnFarmSelectRegion",
-                Size = new Size(116, 26),
-                Text = "Detectar Zeny",
-                Tag = ThemeManager.PRESERVE_COLORS_TAG,
-                UseMnemonic = false,
-                UseVisualStyleBackColor = false
-            };
-            this.btnSelectRegion.Click += OnPrimaryActionClicked;
-
+            // 2. Clean Visual Action Row (y = 94, h = 32)
             this.btnStartStop = new Button
             {
                 Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(126, 64),
+                FlatStyle = FlatStyle.Flat,
+                Font = this.boldFont,
+                Location = new Point(6, 94),
                 Name = "btnFarmStartStop",
-                Size = new Size(76, 26),
+                Size = new Size(116, 32),
                 Text = "Iniciar",
+                Tag = ThemeManager.PRESERVE_COLORS_TAG,
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnStartStop.Click += OnStartStopClicked;
 
             this.btnPauseResume = new Button
             {
                 Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(206, 64),
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallBoldFont,
+                Location = new Point(128, 94),
                 Name = "btnFarmPauseResume",
-                Size = new Size(74, 26),
-                Text = "Pausar",
+                Size = new Size(40, 32),
+                Text = string.Empty,
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
+            this.btnPauseResume.Paint += PaintPauseResumeGlyph;
             this.btnPauseResume.Click += OnPauseResumeClicked;
 
             this.btnResetFarm = new Button
             {
                 Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(284, 64),
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallBoldFont,
+                Location = new Point(174, 94),
                 Name = "btnFarmReset",
-                Size = new Size(66, 26),
-                Text = "Resetar",
+                Size = new Size(40, 32),
+                Text = string.Empty,
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
+            this.btnResetFarm.Paint += PaintResetGlyph;
             this.btnResetFarm.Click += OnResetClicked;
 
             this.btnAddLoot = new Button
             {
                 Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(354, 64),
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallBoldFont,
+                Location = new Point(224, 94),
                 Name = "btnFarmAddLoot",
-                Size = new Size(78, 26),
-                Text = "+ Loot (z)",
+                Size = new Size(88, 32),
+                Text = "+ Loot",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnAddLoot.Click += OnAddLootClicked;
 
             this.btnManualZeny = new Button
             {
                 Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(436, 64),
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallBoldFont,
+                Location = new Point(318, 94),
                 Name = "btnFarmManualZeny",
-                Size = new Size(88, 26),
+                Size = new Size(106, 32),
                 Text = "Zeny Manual",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnManualZeny.Click += OnManualZenyClicked;
 
-            this.btnPreset1080p = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(528, 64),
-                Name = "btnFarmPreset1080p",
-                Size = new Size(82, 26),
-                Text = "Padrão 1080p",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnPreset1080p.Click += OnPreset1080pClicked;
-
-            // 3. Bottom Left: Source & Config Card (6, 94, 316 x 159)
-            this.cardCaptureConfig = new ModernCardPanel
-            {
-                Location = new Point(6, 94),
-                Name = "cardFarmCaptureConfig",
-                Size = new Size(316, 159),
-                CornerRadius = 8
-            };
-
-            this.rbModeMemory = new RadioButton
-            {
-                AutoSize = true,
-                Checked = true,
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(10, 6),
-                Name = "rbFarmModeMemory",
-                Text = "Memória (Auto)",
-                UseMnemonic = false
-            };
-            this.rbModeMemory.CheckedChanged += delegate
-            {
-                if (!this.isPopulatingUi && this.rbModeMemory.Checked)
-                {
-                    SetSourceMode("memory", true);
-                }
-            };
-
-            this.rbModeOcr = new RadioButton
-            {
-                AutoSize = true,
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(146, 6),
-                Name = "rbFarmModeOcr",
-                Text = "OCR (Tela)",
-                UseMnemonic = false
-            };
-            this.rbModeOcr.CheckedChanged += delegate
-            {
-                if (!this.isPopulatingUi && this.rbModeOcr.Checked)
-                {
-                    SetSourceMode("ocr", true);
-                }
-            };
-
-            // Memory Sub-Panel
-            this.pnlMemoryConfig = new Panel
-            {
-                Location = new Point(0, 26),
-                Name = "pnlFarmMemoryConfig",
-                Size = new Size(316, 62),
-                Visible = true
-            };
-
-            this.lblMemAddr = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(10, 7), Text = "Endereço:", UseMnemonic = false };
-            this.txtMemAddr = new TextBox
-            {
-                BorderStyle = BorderStyle.FixedSingle,
-                Font = this.smallBoldFont,
-                Location = new Point(72, 4),
-                MaxLength = 12,
-                Name = "txtFarmMemAddr",
-                Size = new Size(92, 21)
-            };
-            this.txtMemAddr.KeyDown += delegate(object sender, KeyEventArgs e)
-            {
-                if (e.KeyCode == Keys.Enter)
-                {
-                    e.SuppressKeyPress = true;
-                    ApplyManualHexAddress();
-                }
-            };
-
-            this.btnApplyMemAddr = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(168, 3),
-                Name = "btnFarmApplyAddr",
-                Size = new Size(68, 22),
-                Text = "Aplicar",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnApplyMemAddr.Click += (s, e) => ApplyManualHexAddress();
-
-            this.btnCopyMemAddr = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(240, 3),
-                Name = "btnFarmCopyAddr",
-                Size = new Size(66, 22),
-                Text = "Copiar",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnCopyMemAddr.Click += OnCopyHexAddressClicked;
-
-            this.lblMemNote = new Label
+            this.lblInterval = new Label
             {
                 AutoSize = false,
                 Font = this.smallFont,
-                Location = new Point(10, 30),
-                Name = "lblFarmMemNote",
-                Size = new Size(296, 30),
-                Tag = ThemeManager.TAG_MUTED_TEXT,
-                Text = "",
+                Location = new Point(432, 101),
+                Name = "lblFarmInterval",
+                Size = new Size(78, 18),
+                Text = "Intervalo (s):",
+                TextAlign = ContentAlignment.MiddleRight,
                 UseMnemonic = false
             };
 
-            this.pnlMemoryConfig.Controls.Add(this.lblMemAddr);
-            this.pnlMemoryConfig.Controls.Add(this.txtMemAddr);
-            this.pnlMemoryConfig.Controls.Add(this.btnApplyMemAddr);
-            this.pnlMemoryConfig.Controls.Add(this.btnCopyMemAddr);
-            this.pnlMemoryConfig.Controls.Add(this.lblMemNote);
-
-            // OCR Sub-Panel
-            this.pnlOcrConfig = new Panel
+            this.numIntervalSec = new NumericUpDown
             {
-                Location = new Point(0, 26),
-                Name = "pnlFarmOcrConfig",
-                Size = new Size(316, 62),
-                Visible = false
-            };
-
-            this.chkRelativeClient = new CheckBox
-            {
-                AutoSize = true,
-                Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(10, 0),
-                Name = "chkFarmRelativeClient",
-                Text = "Relativo à janela do RO",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                Location = new Point(514, 100),
+                Name = "numFarmInterval",
+                Minimum = 1,
+                Maximum = 60,
+                Size = new Size(46, 20)
             };
-            this.chkRelativeClient.CheckedChanged += OnCaptureControlChanged;
-
-            this.lblCoordX = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(10, 22), Text = "X:" };
-            this.numX = CreateNumeric(26, 19, 52, 0, 4000);
-            this.lblCoordY = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(84, 22), Text = "Y:" };
-            this.numY = CreateNumeric(100, 19, 52, 0, 4000);
-            this.lblCoordW = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(158, 22), Text = "L:" };
-            this.numW = CreateNumeric(174, 19, 48, 8, 800);
-            this.lblCoordH = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(228, 22), Text = "A:" };
-            this.numH = CreateNumeric(244, 19, 48, 6, 200);
-
-            this.lblThreshold = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(10, 44), Text = "Contraste:" };
-            this.numThreshold = CreateNumeric(70, 41, 48, 10, 245);
-            this.chkAutoThreshold = new CheckBox
-            {
-                AutoSize = true,
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(126, 42),
-                Name = "chkFarmAutoThreshold",
-                Text = "Auto",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.chkAutoThreshold.CheckedChanged += OnCaptureControlChanged;
-
-            this.chkInvertOcr = new CheckBox
-            {
-                AutoSize = true,
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(194, 42),
-                Name = "chkFarmInvertOcr",
-                Text = "Texto claro",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.chkInvertOcr.CheckedChanged += OnCaptureControlChanged;
-
-            this.pnlOcrConfig.Controls.Add(this.chkRelativeClient);
-            this.pnlOcrConfig.Controls.Add(this.lblCoordX);
-            this.pnlOcrConfig.Controls.Add(this.numX);
-            this.pnlOcrConfig.Controls.Add(this.lblCoordY);
-            this.pnlOcrConfig.Controls.Add(this.numY);
-            this.pnlOcrConfig.Controls.Add(this.lblCoordW);
-            this.pnlOcrConfig.Controls.Add(this.numW);
-            this.pnlOcrConfig.Controls.Add(this.lblCoordH);
-            this.pnlOcrConfig.Controls.Add(this.numH);
-            this.pnlOcrConfig.Controls.Add(this.lblThreshold);
-            this.pnlOcrConfig.Controls.Add(this.numThreshold);
-            this.pnlOcrConfig.Controls.Add(this.chkAutoThreshold);
-            this.pnlOcrConfig.Controls.Add(this.chkInvertOcr);
-
-            this.lblInterval = new Label { AutoSize = true, Font = this.smallFont, Location = new Point(10, 93), Text = "Intervalo (s):", UseMnemonic = false };
-            this.numIntervalSec = CreateNumeric(84, 90, 44, 1, 30);
+            this.numIntervalSec.ValueChanged += OnMainOptionChanged;
 
             this.chkPauseInTown = new CheckBox
             {
                 AutoSize = true,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(136, 92),
-                Name = "chkFarmPauseInTown",
+                Location = new Point(570, 101),
+                Name = "chkFarmPauseTown",
                 Text = "Pausar na cidade",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
             };
-            this.chkPauseInTown.CheckedChanged += OnCaptureControlChanged;
+            this.chkPauseInTown.CheckedChanged += OnMainOptionChanged;
 
-            this.lblOcrStatus = new Label
+            // 3. Clean Player & Zeny Card (6, 134, 696 x 154)
+            this.cardPlayer = new ModernCardPanel
+            {
+                Location = new Point(6, 134),
+                Name = "cardFarmPlayer",
+                Size = new Size(696, 154),
+                CornerRadius = 10
+            };
+
+            this.playerStatusDot = new StatusDot
+            {
+                Location = new Point(18, 26),
+                Name = "farmPlayerStatusDot"
+            };
+
+            this.lblCharName = new Label
             {
                 AutoEllipsis = true,
                 AutoSize = false,
-                Font = this.smallFont,
-                Location = new Point(10, 116),
-                Name = "lblFarmOcrStatus",
-                Size = new Size(296, 36),
-                Tag = ThemeManager.TAG_MUTED_TEXT,
-                Text = "Pronto.",
+                Font = this.charNameFont,
+                Location = new Point(36, 18),
+                Name = "lblFarmCharName",
+                Size = new Size(306, 28),
+                Text = "Aguardando cliente...",
+                TextAlign = ContentAlignment.MiddleLeft,
                 UseMnemonic = false
             };
 
-            this.cardCaptureConfig.Controls.Add(this.rbModeMemory);
-            this.cardCaptureConfig.Controls.Add(this.rbModeOcr);
-            this.cardCaptureConfig.Controls.Add(this.pnlMemoryConfig);
-            this.cardCaptureConfig.Controls.Add(this.pnlOcrConfig);
-            this.cardCaptureConfig.Controls.Add(this.lblInterval);
-            this.cardCaptureConfig.Controls.Add(this.numIntervalSec);
-            this.cardCaptureConfig.Controls.Add(this.chkPauseInTown);
-            this.cardCaptureConfig.Controls.Add(this.lblOcrStatus);
-
-            // 4. Bottom Right: Telemetry / Preview Card (328, 94, 282 x 159)
-            this.cardPreview = new ModernCardPanel
-            {
-                Location = new Point(328, 94),
-                Name = "cardFarmPreview",
-                Size = new Size(282, 159),
-                CornerRadius = 8
-            };
-
-            this.lblPreviewHeader = new Label
-            {
-                AutoSize = true,
-                Font = this.smallBoldFont,
-                Location = new Point(10, 8),
-                Name = "lblFarmPreviewHeader",
-                Text = "Leitura Direta (Memória)",
-                UseMnemonic = false
-            };
-
-            this.lblLastRead = new Label
+            this.lblMapInfo = new Label
             {
                 AutoEllipsis = true,
                 AutoSize = false,
-                Font = this.smallFont,
-                Location = new Point(144, 8),
-                Name = "lblFarmLastRead",
-                Size = new Size(128, 16),
-                Text = "-",
-                TextAlign = ContentAlignment.MiddleRight,
+                Font = FontManager.Get(9.5F, FontStyle.Regular),
+                Location = new Point(36, 52),
+                Name = "lblFarmMapInfo",
+                Size = new Size(306, 22),
+                Text = "Mapa: -",
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 UseMnemonic = false
             };
 
-            this.pnlMemoryTelemetry = new Panel
+            this.lblSimpleStatus = new Label
             {
-                BorderStyle = BorderStyle.FixedSingle,
-                Location = new Point(10, 28),
-                Name = "pnlFarmMemoryTelemetry",
-                Size = new Size(262, 92),
+                AutoEllipsis = true,
+                AutoSize = false,
+                Font = this.smallFont,
+                Location = new Point(36, 78),
+                Name = "lblFarmSimpleStatus",
+                Size = new Size(306, 20),
+                Text = "Leitura automática ativa",
+                Tag = ThemeManager.TAG_MUTED_TEXT,
+                UseMnemonic = false
+            };
+
+            this.btnOpenConfig = new Button
+            {
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = this.smallFont,
+                Location = new Point(36, 108),
+                Name = "btnFarmOpenConfig",
+                Size = new Size(168, 28),
+                Text = "Configurar leitura",
+                UseMnemonic = false,
+                UseVisualStyleBackColor = false
+            };
+            this.btnOpenConfig.Click += (s, e) => OpenAdvancedConfigDialog();
+
+            this.pnlPlayerVerticalDivider = new Panel
+            {
+                Location = new Point(356, 18),
+                Size = new Size(1, 118),
                 Tag = ThemeManager.PRESERVE_COLORS_TAG
             };
 
-            this.lblMemClientState = new Label
+            this.lblZenyCaption = new Label
             {
-                AutoEllipsis = true,
                 AutoSize = false,
-                Font = this.smallBoldFont,
-                Location = new Point(8, 8),
-                Name = "lblFarmMemClientState",
-                Size = new Size(244, 18),
-                Text = "",
-                UseMnemonic = false
-            };
-
-            this.lblMemAddressDetail = new Label
-            {
-                AutoEllipsis = true,
-                AutoSize = false,
-                Font = this.smallFont,
-                Location = new Point(8, 28),
-                Name = "lblFarmMemAddrDetail",
-                Size = new Size(244, 18),
-                Text = "",
-                UseMnemonic = false
-            };
-
-            this.lblMemLiveValue = new Label
-            {
-                AutoEllipsis = true,
-                AutoSize = false,
-                Font = this.bigRateFont,
-                Location = new Point(8, 52),
-                Name = "lblFarmMemLiveValue",
-                Size = new Size(244, 28),
-                Text = "- z",
-                UseMnemonic = false
-            };
-
-            this.pnlMemoryTelemetry.Controls.Add(this.lblMemClientState);
-            this.pnlMemoryTelemetry.Controls.Add(this.lblMemAddressDetail);
-            this.pnlMemoryTelemetry.Controls.Add(this.lblMemLiveValue);
-
-            this.pbPreview = new PictureBox
-            {
-                BorderStyle = BorderStyle.FixedSingle,
-                Location = new Point(10, 28),
-                Name = "pbFarmPreview",
-                Size = new Size(262, 92),
-                SizeMode = PictureBoxSizeMode.Zoom,
-                Tag = ThemeManager.PRESERVE_COLORS_TAG,
-                Visible = false
-            };
-
-            this.btnTestCapture = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(10, 126),
-                Name = "btnFarmTestCapture",
-                Size = new Size(92, 24),
-                Text = "Ler Agora",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnTestCapture.Click += (s, e) => RunSingleReadAsync();
-
-            this.lblClientAttachInfo = new Label
-            {
-                AutoEllipsis = true,
-                AutoSize = false,
-                Font = this.smallFont,
-                Location = new Point(108, 129),
-                Name = "lblFarmClientInfo",
-                Size = new Size(164, 18),
-                Text = "",
-                TextAlign = ContentAlignment.MiddleRight,
+                Font = FontManager.Get(8F, FontStyle.Bold),
+                Location = new Point(376, 20),
+                Name = "lblFarmZenyCaption",
+                Size = new Size(256, 18),
+                Text = "ZENY ATUAL",
                 Tag = ThemeManager.TAG_MUTED_TEXT,
                 UseMnemonic = false
             };
 
-            this.cardPreview.Controls.Add(this.lblPreviewHeader);
-            this.cardPreview.Controls.Add(this.lblLastRead);
-            this.cardPreview.Controls.Add(this.pnlMemoryTelemetry);
-            this.cardPreview.Controls.Add(this.pbPreview);
-            this.cardPreview.Controls.Add(this.btnTestCapture);
-            this.cardPreview.Controls.Add(this.lblClientAttachInfo);
+            this.btnRefreshNow = new Button
+            {
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Font = this.boldFont,
+                Location = new Point(646, 16),
+                Name = "btnFarmRefreshNow",
+                Size = new Size(34, 26),
+                Text = string.Empty,
+                UseMnemonic = false,
+                UseVisualStyleBackColor = false
+            };
+            this.btnRefreshNow.Paint += PaintResetGlyph;
+            this.btnRefreshNow.Click += (s, e) => RunSingleReadAsync();
+
+            this.lblLiveZeny = new Label
+            {
+                AutoEllipsis = true,
+                AutoSize = false,
+                Font = this.zenyHeroFont,
+                Location = new Point(376, 46),
+                Name = "lblFarmLiveZeny",
+                Size = new Size(304, 42),
+                Text = "- z",
+                TextAlign = ContentAlignment.MiddleLeft,
+                Tag = ThemeManager.PRESERVE_COLORS_TAG,
+                UseMnemonic = false
+            };
+
+            this.lblSessionDelta = new Label
+            {
+                AutoEllipsis = true,
+                AutoSize = false,
+                Font = this.smallFont,
+                Location = new Point(376, 98),
+                Name = "lblFarmSessionDelta",
+                Size = new Size(304, 22),
+                Text = "",
+                Tag = ThemeManager.TAG_MUTED_TEXT,
+                UseMnemonic = false
+            };
+
+            this.cardPlayer.Controls.Add(this.playerStatusDot);
+            this.cardPlayer.Controls.Add(this.lblCharName);
+            this.cardPlayer.Controls.Add(this.lblMapInfo);
+            this.cardPlayer.Controls.Add(this.lblSimpleStatus);
+            this.cardPlayer.Controls.Add(this.btnOpenConfig);
+            this.cardPlayer.Controls.Add(this.pnlPlayerVerticalDivider);
+            this.cardPlayer.Controls.Add(this.lblZenyCaption);
+            this.cardPlayer.Controls.Add(this.btnRefreshNow);
+            this.cardPlayer.Controls.Add(this.lblLiveZeny);
+            this.cardPlayer.Controls.Add(this.lblSessionDelta);
 
             this.panelMonitor.Controls.Add(this.cardStats);
-            this.panelMonitor.Controls.Add(this.btnSelectRegion);
             this.panelMonitor.Controls.Add(this.btnStartStop);
             this.panelMonitor.Controls.Add(this.btnPauseResume);
             this.panelMonitor.Controls.Add(this.btnResetFarm);
             this.panelMonitor.Controls.Add(this.btnAddLoot);
             this.panelMonitor.Controls.Add(this.btnManualZeny);
-            this.panelMonitor.Controls.Add(this.btnPreset1080p);
-            this.panelMonitor.Controls.Add(this.cardCaptureConfig);
-            this.panelMonitor.Controls.Add(this.cardPreview);
+            this.panelMonitor.Controls.Add(this.lblInterval);
+            this.panelMonitor.Controls.Add(this.numIntervalSec);
+            this.panelMonitor.Controls.Add(this.chkPauseInTown);
+            this.panelMonitor.Controls.Add(this.cardPlayer);
             this.Controls.Add(this.panelMonitor);
         }
 
@@ -807,9 +640,9 @@ namespace _4RTools.Forms
         {
             this.panelHistory = new Panel
             {
-                Location = new Point(0, 32),
+                Location = new Point(0, 34),
                 Name = "panelFarmHistory",
-                Size = new Size(616, 257),
+                Size = new Size(708, 295),
                 Visible = false
             };
 
@@ -818,9 +651,9 @@ namespace _4RTools.Forms
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(8, 6),
+                Location = new Point(8, 8),
                 Name = "lblFarmHistorySummary",
-                Size = new Size(320, 18),
+                Size = new Size(394, 20),
                 Text = "Sessões salvas: 0",
                 UseMnemonic = false
             };
@@ -828,39 +661,42 @@ namespace _4RTools.Forms
             this.btnExportCsv = new Button
             {
                 Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
                 Font = this.smallFont,
-                Location = new Point(334, 2),
+                Location = new Point(410, 4),
                 Name = "btnFarmExportCsv",
-                Size = new Size(92, 24),
+                Size = new Size(98, 26),
                 Text = "Exportar CSV",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnExportCsv.Click += OnExportCsvClicked;
 
             this.btnDeleteSession = new Button
             {
                 Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
                 Font = this.smallFont,
-                Location = new Point(432, 2),
+                Location = new Point(514, 4),
                 Name = "btnFarmDeleteSession",
-                Size = new Size(88, 24),
+                Size = new Size(90, 26),
                 Text = "Excluir",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnDeleteSession.Click += OnDeleteSessionClicked;
 
             this.btnClearHistory = new Button
             {
                 Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
                 Font = this.smallFont,
-                Location = new Point(526, 2),
+                Location = new Point(610, 4),
                 Name = "btnFarmClearHistory",
-                Size = new Size(84, 24),
+                Size = new Size(92, 26),
                 Text = "Limpar Tudo",
                 UseMnemonic = false,
-                UseVisualStyleBackColor = true
+                UseVisualStyleBackColor = false
             };
             this.btnClearHistory.Click += OnClearHistoryClicked;
 
@@ -871,19 +707,19 @@ namespace _4RTools.Forms
                 AllowUserToResizeRows = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 BorderStyle = BorderStyle.FixedSingle,
-                ColumnHeadersHeight = 23,
+                ColumnHeadersHeight = 24,
                 ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
                 EnableHeadersVisualStyles = false,
-                Location = new Point(6, 30),
+                Location = new Point(6, 36),
                 MultiSelect = false,
                 Name = "dgvFarmHistory",
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 ScrollBars = ScrollBars.Vertical,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                Size = new Size(604, 222)
+                Size = new Size(696, 250)
             };
-            this.dgvHistory.RowTemplate.Height = 21;
+            this.dgvHistory.RowTemplate.Height = 22;
             this.dgvHistory.Columns.Add(new DataGridViewTextBoxColumn { Name = "colDate", HeaderText = "Data", FillWeight = 22F });
             this.dgvHistory.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPlace", HeaderText = "Mapa / Char", FillWeight = 24F });
             this.dgvHistory.Columns.Add(new DataGridViewTextBoxColumn { Name = "colDuration", HeaderText = "Tempo", FillWeight = 14F });
@@ -898,18 +734,89 @@ namespace _4RTools.Forms
             this.Controls.Add(this.panelHistory);
         }
 
-        private NumericUpDown CreateNumeric(int x, int y, int width, int min, int max)
+        private void PaintPauseResumeGlyph(object sender, PaintEventArgs e)
         {
-            NumericUpDown nud = new NumericUpDown
+            Button btn = sender as Button;
+            if (btn == null) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Color glyphColor = btn.Enabled
+                ? btn.ForeColor
+                : Color.FromArgb(120, btn.ForeColor.R, btn.ForeColor.G, btn.ForeColor.B);
+
+            float cx = btn.Width / 2.0F;
+            float cy = btn.Height / 2.0F;
+
+            using (SolidBrush br = new SolidBrush(glyphColor))
             {
-                Font = this.smallFont,
-                Location = new Point(x, y),
-                Minimum = min,
-                Maximum = max,
-                Size = new Size(width, 20)
-            };
-            nud.ValueChanged += OnCaptureControlChanged;
-            return nud;
+                if (this.tracker.IsPaused)
+                {
+                    PointF[] tri = new PointF[]
+                    {
+                        new PointF(cx - 4F, cy - 5.5F),
+                        new PointF(cx + 5.5F, cy),
+                        new PointF(cx - 4F, cy + 5.5F)
+                    };
+                    g.FillPolygon(br, tri);
+                }
+                else
+                {
+                    g.FillRectangle(br, cx - 4.5F, cy - 5F, 3F, 10F);
+                    g.FillRectangle(br, cx + 1.5F, cy - 5F, 3F, 10F);
+                }
+            }
+        }
+
+        private void PaintResetGlyph(object sender, PaintEventArgs e)
+        {
+            Button btn = sender as Button;
+            if (btn == null) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Color glyphColor = btn.Enabled
+                ? btn.ForeColor
+                : Color.FromArgb(120, btn.ForeColor.R, btn.ForeColor.G, btn.ForeColor.B);
+
+            float cx = btn.Width / 2.0F;
+            float cy = btn.Height / 2.0F;
+            float rad = 5.5F;
+
+            using (Pen pen = new Pen(glyphColor, 1.8F))
+            using (SolidBrush br = new SolidBrush(glyphColor))
+            {
+                g.DrawArc(pen, cx - rad, cy - rad, rad * 2F, rad * 2F, 45F, 285F);
+                PointF[] arrow = new PointF[]
+                {
+                    new PointF(cx + 1.5F, cy - rad - 2.2F),
+                    new PointF(cx + 6.5F, cy - rad + 0.8F),
+                    new PointF(cx + 2.2F, cy - rad + 3.6F)
+                };
+                g.FillPolygon(br, arrow);
+            }
+        }
+
+        private void PaintGearButtonGlyph(object sender, PaintEventArgs e)
+        {
+            Button btn = sender as Button;
+            if (btn == null) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float cx = btn.Width / 2.0F;
+            float cy = btn.Height / 2.0F;
+
+            using (Pen pen = new Pen(btn.ForeColor, 1.6F))
+            {
+                g.DrawEllipse(pen, cx - 3.2F, cy - 3.2F, 6.4F, 6.4F);
+                for (int i = 0; i < 8; i++)
+                {
+                    double ang = i * Math.PI / 4.0;
+                    float x1 = cx + (float)(Math.Cos(ang) * 4.8);
+                    float y1 = cy + (float)(Math.Sin(ang) * 4.8);
+                    float x2 = cx + (float)(Math.Cos(ang) * 6.8);
+                    float y2 = cy + (float)(Math.Sin(ang) * 6.8);
+                    g.DrawLine(pen, x1, y1, x2, y2);
+                }
+            }
         }
 
         private void LoadConfigToControls()
@@ -919,21 +826,8 @@ namespace _4RTools.Forms
             {
                 bool isOcr = string.Equals(this.captureConfig.SourceMode, "ocr", StringComparison.OrdinalIgnoreCase);
                 this.activeSourceMode = isOcr ? "ocr" : "memory";
-                this.rbModeMemory.Checked = !isOcr;
-                this.rbModeOcr.Checked = isOcr;
-                this.txtMemAddr.Text = this.captureConfig.ZenyAddressHex ?? string.Empty;
-
-                this.chkRelativeClient.Checked = this.captureConfig.RelativeToClientWindow;
-                SetNudValue(this.numX, this.captureConfig.CropX);
-                SetNudValue(this.numY, this.captureConfig.CropY);
-                SetNudValue(this.numW, this.captureConfig.CropW);
-                SetNudValue(this.numH, this.captureConfig.CropH);
-                SetNudValue(this.numThreshold, this.captureConfig.Threshold);
-                this.chkAutoThreshold.Checked = this.captureConfig.AutoThreshold;
-                this.chkInvertOcr.Checked = this.captureConfig.InvertColors;
                 SetNudValue(this.numIntervalSec, Math.Max(1, this.captureConfig.PollIntervalSeconds));
                 this.chkPauseInTown.Checked = this.captureConfig.PauseInTown;
-                UpdateThresholdControlsEnabled();
             }
             finally
             {
@@ -953,61 +847,25 @@ namespace _4RTools.Forms
             bool isOcr = string.Equals(mode, "ocr", StringComparison.OrdinalIgnoreCase);
             this.activeSourceMode = isOcr ? "ocr" : "memory";
             this.captureConfig.SourceMode = this.activeSourceMode;
-
-            this.isPopulatingUi = true;
-            try
-            {
-                this.rbModeMemory.Checked = !isOcr;
-                this.rbModeOcr.Checked = isOcr;
-            }
-            finally
-            {
-                this.isPopulatingUi = false;
-            }
-
-            this.pnlMemoryConfig.Visible = !isOcr;
-            this.pnlOcrConfig.Visible = isOcr;
-            this.pnlMemoryTelemetry.Visible = !isOcr;
-            this.pbPreview.Visible = isOcr;
-            this.btnPreset1080p.Enabled = isOcr;
-
-            UpdateModeDependentTexts();
+            this.customStatusNotice = string.Empty;
+            this.customStatusNoticeIsWarning = false;
 
             if (persist)
             {
                 FarmStore.SaveConfig(this.captureConfig);
             }
 
+            RefreshPassiveClientState();
             RefreshStatsDisplay();
         }
 
-        private void UpdateModeDependentTexts()
-        {
-            bool isOcr = string.Equals(this.activeSourceMode, "ocr", StringComparison.OrdinalIgnoreCase);
-            this.btnSelectRegion.Text = LocalizationManager.T(isOcr ? "aureum_farm.select_region" : "aureum_farm.detect_memory");
-            this.lblPreviewHeader.Text = LocalizationManager.T(isOcr ? "aureum_farm.preview_header" : "aureum_farm.memory_header");
-            this.btnTestCapture.Text = LocalizationManager.T(isOcr ? "aureum_farm.test_capture" : "aureum_farm.read_memory_now");
-            this.farmToolTip.SetToolTip(
-                this.btnSelectRegion,
-                LocalizationManager.T(isOcr ? "tooltip.aureum_farm_select" : "tooltip.aureum_farm_detect"));
-        }
-
-        private void OnCaptureControlChanged(object sender, EventArgs e)
+        private void OnMainOptionChanged(object sender, EventArgs e)
         {
             if (this.isPopulatingUi) return;
 
-            this.captureConfig.RelativeToClientWindow = this.chkRelativeClient.Checked;
-            this.captureConfig.CropX = (int)this.numX.Value;
-            this.captureConfig.CropY = (int)this.numY.Value;
-            this.captureConfig.CropW = (int)this.numW.Value;
-            this.captureConfig.CropH = (int)this.numH.Value;
-            this.captureConfig.Threshold = (int)this.numThreshold.Value;
-            this.captureConfig.AutoThreshold = this.chkAutoThreshold.Checked;
-            this.captureConfig.InvertColors = this.chkInvertOcr.Checked;
             this.captureConfig.PollIntervalSeconds = (int)this.numIntervalSec.Value;
             this.captureConfig.PauseInTown = this.chkPauseInTown.Checked;
 
-            UpdateThresholdControlsEnabled();
             if (this.captureTimer != null)
             {
                 this.captureTimer.Interval = Math.Max(1, this.captureConfig.PollIntervalSeconds) * 1000;
@@ -1015,13 +873,7 @@ namespace _4RTools.Forms
 
             ApplyTownAutoPauseIfNeeded();
             FarmStore.SaveConfig(this.captureConfig);
-        }
-
-        private void UpdateThresholdControlsEnabled()
-        {
-            bool manual = !this.chkAutoThreshold.Checked;
-            this.numThreshold.Enabled = manual;
-            this.chkInvertOcr.Enabled = manual;
+            RefreshStatsDisplay();
         }
 
         public void SelectSubTab(string subTab)
@@ -1077,80 +929,483 @@ namespace _4RTools.Forms
 
         private int ResolveEffectiveZenyAddress(Client client)
         {
-            if (client != null && client.CurrentZenyAddress != 0)
-            {
-                return client.CurrentZenyAddress;
-            }
-
             int cfgAddr;
             if (FarmCaptureConfig.TryParseHexAddress(this.captureConfig.ZenyAddressHex, out cfgAddr))
             {
-                if (client != null)
+                if (client != null && client.CurrentZenyAddress != cfgAddr)
                 {
                     client.SetZenyAddress(cfgAddr);
                 }
                 return cfgAddr;
             }
 
+            if (client != null && client.CurrentZenyAddress != 0)
+            {
+                return client.CurrentZenyAddress;
+            }
+
             return 0;
         }
 
-        private void ApplyManualHexAddress()
+        private void RefreshPassiveClientState()
         {
-            int addr;
-            if (!FarmCaptureConfig.TryParseHexAddress(this.txtMemAddr.Text, out addr))
+            Client client = GetActiveClient();
+            bool memConnected = client != null && client.HasMemorySupport && client.IsProcessAlive();
+            if (!memConnected)
             {
-                MessageBox.Show(this, LocalizationManager.T("aureum_farm.invalid_hex"), LocalizationManager.T("title.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                this.hasPassiveLiveZeny = false;
                 return;
             }
 
-            string hex = "0x" + addr.ToString("X8");
-            this.txtMemAddr.Text = hex;
-            this.captureConfig.ZenyAddressHex = hex;
-            FarmStore.SaveConfig(this.captureConfig);
-
-            Client c = GetActiveClient();
-            if (c != null)
-            {
-                c.SetZenyAddress(addr);
-            }
-
-            RunSingleReadAsync();
-        }
-
-        private void OnCopyHexAddressClicked(object sender, EventArgs e)
-        {
-            string txt = this.txtMemAddr.Text != null ? this.txtMemAddr.Text.Trim() : string.Empty;
-            if (string.IsNullOrEmpty(txt)) return;
             try
             {
-                Clipboard.SetText(txt);
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.addr_copied", txt);
+                string detectedChar = client.ReadCharacterName();
+                if (!string.IsNullOrWhiteSpace(detectedChar))
+                {
+                    this.liveCharacterName = detectedChar;
+                }
+
+                string detectedMap = Client.NormalizeMapName(client.ReadCurrentMap());
+                if (!string.IsNullOrWhiteSpace(detectedMap))
+                {
+                    this.liveMapCode = detectedMap;
+                    this.liveInTown = Client.IsTownMap(detectedMap);
+                }
             }
             catch
             {
             }
+
+            if (string.Equals(this.activeSourceMode, "memory", StringComparison.OrdinalIgnoreCase))
+            {
+                int effAddr = ResolveEffectiveZenyAddress(client);
+                long zeny;
+                if (effAddr != 0 && client.TryReadZeny(out zeny))
+                {
+                    this.passiveLiveZeny = zeny;
+                    this.hasPassiveLiveZeny = true;
+                }
+            }
         }
 
-        private void OnPrimaryActionClicked(object sender, EventArgs e)
+        private void ResetToDefaultAutoMemoryAddress(Client client)
         {
-            if (string.Equals(this.activeSourceMode, "ocr", StringComparison.OrdinalIgnoreCase))
+            this.captureConfig.ZenyAddressHex = string.Empty;
+            FarmStore.SaveConfig(this.captureConfig);
+
+            if (client != null)
             {
-                OnSelectRegionClicked();
-            }
-            else
-            {
-                OpenMemoryDetectorDialog();
+                int hpAddr = client.CurrentHpAddress;
+                if (hpAddr > 0)
+                {
+                    long autoAddr = (long)hpAddr + Client.DEFAULT_ZENY_OFFSET;
+                    client.SetZenyAddress((autoAddr > 0 && autoAddr <= int.MaxValue) ? (int)autoAddr : 0);
+                }
+                else
+                {
+                    client.SetZenyAddress(0);
+                }
             }
         }
 
-        private void OpenMemoryDetectorDialog()
+        private void OpenAdvancedConfigDialog()
+        {
+            using (Form dlg = new Form())
+            {
+                dlg.Text = LocalizationManager.T("aureum_farm.adv_title");
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.ClientSize = new Size(476, 336);
+
+                bool dark = ThemeManager.IsDarkMode;
+                Color bg = dark ? Color.FromArgb(24, 17, 5) : Color.FromArgb(254, 249, 236);
+                Color cardBg = dark ? Color.FromArgb(34, 24, 8) : Color.FromArgb(255, 253, 246);
+                Color fg = dark ? Color.FromArgb(242, 230, 198) : Color.FromArgb(46, 32, 12);
+                Color muted = dark ? Color.FromArgb(168, 152, 118) : Color.FromArgb(116, 98, 68);
+                Color btnBg = dark ? Color.FromArgb(48, 35, 12) : Color.FromArgb(244, 232, 200);
+                Color border = dark ? Color.FromArgb(98, 72, 24) : Color.FromArgb(196, 174, 132);
+
+                dlg.BackColor = bg;
+                dlg.ForeColor = fg;
+
+                bool isOcrInit = string.Equals(this.activeSourceMode, "ocr", StringComparison.OrdinalIgnoreCase);
+
+                RadioButton rbMemory = new RadioButton
+                {
+                    AutoSize = true,
+                    Checked = !isOcrInit,
+                    Cursor = Cursors.Hand,
+                    Font = this.boldFont,
+                    Location = new Point(14, 12),
+                    Text = LocalizationManager.T("aureum_farm.mode_memory"),
+                    ForeColor = fg
+                };
+
+                RadioButton rbOcr = new RadioButton
+                {
+                    AutoSize = true,
+                    Checked = isOcrInit,
+                    Cursor = Cursors.Hand,
+                    Font = this.boldFont,
+                    Location = new Point(14, 36),
+                    Text = LocalizationManager.T("aureum_farm.mode_ocr"),
+                    ForeColor = fg
+                };
+
+                // Memory Configuration Group
+                Panel pnlMem = new Panel
+                {
+                    Location = new Point(14, 66),
+                    Size = new Size(448, 222),
+                    BackColor = cardBg,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Visible = !isOcrInit
+                };
+
+                Label lblMemExplain = new Label
+                {
+                    Location = new Point(12, 12),
+                    Size = new Size(422, 36),
+                    Font = this.smallFont,
+                    ForeColor = muted,
+                    Text = LocalizationManager.T("aureum_farm.mem_note"),
+                    UseMnemonic = false
+                };
+
+                Label lblMemResolved = new Label
+                {
+                    Location = new Point(12, 54),
+                    Size = new Size(422, 20),
+                    Font = this.smallBoldFont,
+                    ForeColor = fg,
+                    UseMnemonic = false
+                };
+
+                System.Action refreshMemInfoLabel = delegate
+                {
+                    Client c = GetActiveClient();
+                    int resolved = ResolveEffectiveZenyAddress(c);
+                    int unusedCfgAddr;
+                    bool custom = FarmCaptureConfig.TryParseHexAddress(this.captureConfig.ZenyAddressHex, out unusedCfgAddr);
+                    lblMemResolved.Text = resolved != 0
+                        ? string.Format(
+                            CultureInfo.InvariantCulture,
+                            "{0}: 0x{1:X8} ({2})",
+                            LocalizationManager.T("aureum_farm.mem_addr_label").TrimEnd(':'),
+                            resolved,
+                            custom ? LocalizationManager.T("aureum_farm.mem_custom_tag") : LocalizationManager.T("aureum_farm.mem_auto_tag"))
+                        : LocalizationManager.T("aureum_farm.mem_no_addr_short");
+                };
+                refreshMemInfoLabel();
+
+                Label lblHex = new Label
+                {
+                    AutoSize = true,
+                    Location = new Point(12, 86),
+                    Font = this.smallFont,
+                    ForeColor = fg,
+                    Text = LocalizationManager.T("aureum_farm.mem_addr_label"),
+                    UseMnemonic = false
+                };
+
+                TextBox txtHex = new TextBox
+                {
+                    Location = new Point(108, 83),
+                    Size = new Size(106, 22),
+                    Font = new Font("Consolas", 9F, FontStyle.Regular),
+                    Text = this.captureConfig.ZenyAddressHex ?? string.Empty
+                };
+
+                Button btnApplyHex = CreateDialogButton(LocalizationManager.T("aureum_farm.mem_apply"), new Point(220, 82), new Size(68, 24), btnBg, fg, border);
+                Button btnCopyHex = CreateDialogButton(LocalizationManager.T("aureum_farm.mem_copy"), new Point(294, 82), new Size(64, 24), btnBg, fg, border);
+                Button btnAutoReset = CreateDialogButton(LocalizationManager.T("aureum_farm.adv_auto_reset"), new Point(364, 82), new Size(72, 24), btnBg, fg, border);
+
+                Button btnDetectDlg = CreateDialogButton(LocalizationManager.T("aureum_farm.detect_memory") + "...", new Point(12, 124), new Size(170, 28), btnBg, fg, border);
+                btnDetectDlg.Font = this.smallBoldFont;
+
+                Label lblDetectHint = new Label
+                {
+                    Location = new Point(12, 160),
+                    Size = new Size(422, 46),
+                    Font = this.smallFont,
+                    ForeColor = muted,
+                    Text = LocalizationManager.T("aureum_farm.adv_detect_hint"),
+                    UseMnemonic = false
+                };
+
+                btnApplyHex.Click += delegate
+                {
+                    int addr;
+                    if (!FarmCaptureConfig.TryParseHexAddress(txtHex.Text, out addr))
+                    {
+                        MessageBox.Show(dlg, LocalizationManager.T("aureum_farm.invalid_hex"), LocalizationManager.T("title.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    string hex = "0x" + addr.ToString("X8");
+                    txtHex.Text = hex;
+                    this.captureConfig.ZenyAddressHex = hex;
+                    FarmStore.SaveConfig(this.captureConfig);
+                    Client c = GetActiveClient();
+                    if (c != null) c.SetZenyAddress(addr);
+                    refreshMemInfoLabel();
+                    RunSingleReadAsync();
+                };
+
+                btnCopyHex.Click += delegate
+                {
+                    Client c = GetActiveClient();
+                    int addr = ResolveEffectiveZenyAddress(c);
+                    string copyTxt = !string.IsNullOrWhiteSpace(txtHex.Text)
+                        ? txtHex.Text.Trim()
+                        : (addr != 0 ? "0x" + addr.ToString("X8") : string.Empty);
+                    if (string.IsNullOrEmpty(copyTxt)) return;
+                    try
+                    {
+                        Clipboard.SetText(copyTxt);
+                        lblMemResolved.Text = LocalizationManager.T("aureum_farm.addr_copied", copyTxt);
+                    }
+                    catch
+                    {
+                    }
+                };
+
+                btnAutoReset.Click += delegate
+                {
+                    txtHex.Text = string.Empty;
+                    ResetToDefaultAutoMemoryAddress(GetActiveClient());
+                    refreshMemInfoLabel();
+                    RunSingleReadAsync();
+                };
+
+                btnDetectDlg.Click += delegate
+                {
+                    OpenMemoryDetectorDialog(dlg);
+                    txtHex.Text = this.captureConfig.ZenyAddressHex ?? string.Empty;
+                    refreshMemInfoLabel();
+                };
+
+                pnlMem.Controls.Add(lblMemExplain);
+                pnlMem.Controls.Add(lblMemResolved);
+                pnlMem.Controls.Add(lblHex);
+                pnlMem.Controls.Add(txtHex);
+                pnlMem.Controls.Add(btnApplyHex);
+                pnlMem.Controls.Add(btnCopyHex);
+                pnlMem.Controls.Add(btnAutoReset);
+                pnlMem.Controls.Add(btnDetectDlg);
+                pnlMem.Controls.Add(lblDetectHint);
+
+                // OCR Configuration Group
+                Panel pnlOcr = new Panel
+                {
+                    Location = new Point(14, 66),
+                    Size = new Size(448, 222),
+                    BackColor = cardBg,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Visible = isOcrInit
+                };
+
+                Button btnPickRegion = CreateDialogButton(LocalizationManager.T("aureum_farm.select_region"), new Point(12, 12), new Size(134, 26), btnBg, fg, border);
+                btnPickRegion.Font = this.smallBoldFont;
+                Button btnPreset1080 = CreateDialogButton(LocalizationManager.T("aureum_farm.preset_1080p"), new Point(152, 12), new Size(116, 26), btnBg, fg, border);
+                Button btnTestOcr = CreateDialogButton(LocalizationManager.T("aureum_farm.test_capture"), new Point(274, 12), new Size(160, 26), btnBg, fg, border);
+
+                CheckBox chkRelative = new CheckBox
+                {
+                    AutoSize = true,
+                    Checked = this.captureConfig.RelativeToClientWindow,
+                    Location = new Point(12, 46),
+                    Font = this.smallFont,
+                    ForeColor = fg,
+                    Text = LocalizationManager.T("aureum_farm.relative_client")
+                };
+
+                Label lblCoords = new Label { Location = new Point(12, 74), AutoSize = true, Font = this.smallFont, ForeColor = fg, Text = "X / Y / L / A:" };
+                NumericUpDown nudX = new NumericUpDown { Location = new Point(98, 72), Size = new Size(78, 20), Minimum = 0, Maximum = 7680, Value = ClampDecimal(this.captureConfig.CropX, 0, 7680), Font = this.smallFont };
+                NumericUpDown nudY = new NumericUpDown { Location = new Point(182, 72), Size = new Size(78, 20), Minimum = 0, Maximum = 4320, Value = ClampDecimal(this.captureConfig.CropY, 0, 4320), Font = this.smallFont };
+                NumericUpDown nudW = new NumericUpDown { Location = new Point(266, 72), Size = new Size(78, 20), Minimum = 12, Maximum = 800, Value = ClampDecimal(this.captureConfig.CropW, 12, 800), Font = this.smallFont };
+                NumericUpDown nudH = new NumericUpDown { Location = new Point(350, 72), Size = new Size(84, 20), Minimum = 8, Maximum = 200, Value = ClampDecimal(this.captureConfig.CropH, 8, 200), Font = this.smallFont };
+
+                Label lblThresh = new Label { Location = new Point(12, 102), AutoSize = true, Font = this.smallFont, ForeColor = fg, Text = LocalizationManager.T("aureum_farm.threshold") };
+                NumericUpDown nudThresh = new NumericUpDown { Location = new Point(98, 100), Size = new Size(64, 20), Minimum = 20, Maximum = 240, Value = ClampDecimal(this.captureConfig.Threshold, 20, 240), Font = this.smallFont };
+                CheckBox chkAutoThresh = new CheckBox { AutoSize = true, Checked = this.captureConfig.AutoThreshold, Location = new Point(172, 101), Font = this.smallFont, ForeColor = fg, Text = LocalizationManager.T("aureum_farm.auto_threshold") };
+                CheckBox chkInvert = new CheckBox { AutoSize = true, Checked = this.captureConfig.InvertColors, Location = new Point(244, 101), Font = this.smallFont, ForeColor = fg, Text = LocalizationManager.T("aureum_farm.invert_ocr") };
+
+                PictureBox pbOcrPrev = new PictureBox
+                {
+                    Location = new Point(12, 130),
+                    Size = new Size(422, 78),
+                    BorderStyle = BorderStyle.FixedSingle,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    BackColor = dark ? Color.FromArgb(16, 11, 3) : Color.FromArgb(250, 244, 226)
+                };
+                this.modalPreviewBox = pbOcrPrev;
+
+                bool syncingOcr = false;
+                System.Action syncOcrThresholdEnabled = delegate
+                {
+                    bool manual = !chkAutoThresh.Checked;
+                    nudThresh.Enabled = manual;
+                    chkInvert.Enabled = manual;
+                };
+                syncOcrThresholdEnabled();
+
+                EventHandler ocrChanged = delegate
+                {
+                    if (syncingOcr) return;
+                    this.captureConfig.RelativeToClientWindow = chkRelative.Checked;
+                    this.captureConfig.CropX = (int)nudX.Value;
+                    this.captureConfig.CropY = (int)nudY.Value;
+                    this.captureConfig.CropW = (int)nudW.Value;
+                    this.captureConfig.CropH = (int)nudH.Value;
+                    this.captureConfig.Threshold = (int)nudThresh.Value;
+                    this.captureConfig.AutoThreshold = chkAutoThresh.Checked;
+                    this.captureConfig.InvertColors = chkInvert.Checked;
+                    syncOcrThresholdEnabled();
+                    FarmStore.SaveConfig(this.captureConfig);
+                };
+
+                chkRelative.CheckedChanged += ocrChanged;
+                nudX.ValueChanged += ocrChanged;
+                nudY.ValueChanged += ocrChanged;
+                nudW.ValueChanged += ocrChanged;
+                nudH.ValueChanged += ocrChanged;
+                nudThresh.ValueChanged += ocrChanged;
+                chkAutoThresh.CheckedChanged += ocrChanged;
+                chkInvert.CheckedChanged += ocrChanged;
+
+                btnPickRegion.Click += delegate
+                {
+                    dlg.Hide();
+                    try
+                    {
+                        OnSelectRegionClicked();
+                        syncingOcr = true;
+                        chkRelative.Checked = this.captureConfig.RelativeToClientWindow;
+                        nudX.Value = ClampDecimal(this.captureConfig.CropX, 0, 7680);
+                        nudY.Value = ClampDecimal(this.captureConfig.CropY, 0, 4320);
+                        nudW.Value = ClampDecimal(this.captureConfig.CropW, 12, 800);
+                        nudH.Value = ClampDecimal(this.captureConfig.CropH, 8, 200);
+                        syncingOcr = false;
+                    }
+                    finally
+                    {
+                        if (!dlg.IsDisposed) dlg.Show();
+                    }
+                };
+
+                btnPreset1080.Click += delegate
+                {
+                    this.captureConfig.Apply1080pPreset();
+                    syncingOcr = true;
+                    chkRelative.Checked = this.captureConfig.RelativeToClientWindow;
+                    nudX.Value = ClampDecimal(this.captureConfig.CropX, 0, 7680);
+                    nudY.Value = ClampDecimal(this.captureConfig.CropY, 0, 4320);
+                    nudW.Value = ClampDecimal(this.captureConfig.CropW, 12, 800);
+                    nudH.Value = ClampDecimal(this.captureConfig.CropH, 8, 200);
+                    syncingOcr = false;
+                    FarmStore.SaveConfig(this.captureConfig);
+                    SetSourceMode("ocr", true);
+                    RunSingleReadAsync();
+                };
+
+                btnTestOcr.Click += delegate
+                {
+                    SetSourceMode("ocr", true);
+                    RunSingleReadAsync();
+                };
+
+                pnlOcr.Controls.Add(btnPickRegion);
+                pnlOcr.Controls.Add(btnPreset1080);
+                pnlOcr.Controls.Add(btnTestOcr);
+                pnlOcr.Controls.Add(chkRelative);
+                pnlOcr.Controls.Add(lblCoords);
+                pnlOcr.Controls.Add(nudX);
+                pnlOcr.Controls.Add(nudY);
+                pnlOcr.Controls.Add(nudW);
+                pnlOcr.Controls.Add(nudH);
+                pnlOcr.Controls.Add(lblThresh);
+                pnlOcr.Controls.Add(nudThresh);
+                pnlOcr.Controls.Add(chkAutoThresh);
+                pnlOcr.Controls.Add(chkInvert);
+                pnlOcr.Controls.Add(pbOcrPrev);
+
+                rbMemory.CheckedChanged += delegate
+                {
+                    if (!rbMemory.Checked) return;
+                    pnlMem.Visible = true;
+                    pnlOcr.Visible = false;
+                    SetSourceMode("memory", true);
+                    refreshMemInfoLabel();
+                };
+
+                rbOcr.CheckedChanged += delegate
+                {
+                    if (!rbOcr.Checked) return;
+                    pnlMem.Visible = false;
+                    pnlOcr.Visible = true;
+                    SetSourceMode("ocr", true);
+                };
+
+                Button btnCloseDlg = CreateDialogButton(LocalizationManager.T("title.close"), new Point(372, 298), new Size(90, 28), btnBg, fg, border);
+                btnCloseDlg.DialogResult = DialogResult.OK;
+                btnCloseDlg.Font = this.boldFont;
+
+                dlg.Controls.Add(rbMemory);
+                dlg.Controls.Add(rbOcr);
+                dlg.Controls.Add(pnlMem);
+                dlg.Controls.Add(pnlOcr);
+                dlg.Controls.Add(btnCloseDlg);
+                dlg.AcceptButton = btnCloseDlg;
+
+                try
+                {
+                    dlg.ShowDialog(this);
+                }
+                finally
+                {
+                    this.modalPreviewBox = null;
+                    if (pbOcrPrev.Image != null)
+                    {
+                        pbOcrPrev.Image.Dispose();
+                        pbOcrPrev.Image = null;
+                    }
+                }
+            }
+        }
+
+        private static Button CreateDialogButton(string text, Point location, Size size, Color back, Color fore, Color border)
+        {
+            Button b = new Button
+            {
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                Location = location,
+                Size = size,
+                Text = text,
+                BackColor = back,
+                ForeColor = fore,
+                UseMnemonic = false,
+                UseVisualStyleBackColor = false
+            };
+            b.FlatAppearance.BorderColor = border;
+            b.FlatAppearance.BorderSize = 1;
+            return b;
+        }
+
+        private static decimal ClampDecimal(int value, int min, int max)
+        {
+            return Math.Max(min, Math.Min(max, value));
+        }
+
+        private void OpenMemoryDetectorDialog(IWin32Window owner = null)
         {
             Client client = GetActiveClient();
             if (client == null || !client.HasMemorySupport || !client.IsProcessAlive())
             {
                 MessageBox.Show(
-                    this,
+                    owner ?? this,
                     LocalizationManager.T("aureum_farm.detect_need_client"),
                     LocalizationManager.T("title.warning"),
                     MessageBoxButtons.OK,
@@ -1344,7 +1599,6 @@ namespace _4RTools.Forms
                     string hex = "0x" + chosenAddr.ToString("X8");
                     client.SetZenyAddress(chosenAddr);
                     this.captureConfig.ZenyAddressHex = hex;
-                    this.txtMemAddr.Text = hex;
                     SetSourceMode("memory", true);
                     RunSingleReadAsync();
 
@@ -1369,7 +1623,7 @@ namespace _4RTools.Forms
                 dlg.AcceptButton = btnScan1;
                 dlg.CancelButton = btnCancel;
 
-                dlg.ShowDialog(this);
+                dlg.ShowDialog(owner ?? this);
             }
         }
 
@@ -1425,20 +1679,15 @@ namespace _4RTools.Forms
                             }
                             else
                             {
-                                this.isPopulatingUi = true;
-                                this.chkRelativeClient.Checked = false;
                                 this.captureConfig.RelativeToClientWindow = false;
-                                this.isPopulatingUi = false;
                             }
                         }
 
-                        this.isPopulatingUi = true;
-                        SetNudValue(this.numX, Math.Max(0, saveX));
-                        SetNudValue(this.numY, Math.Max(0, saveY));
-                        SetNudValue(this.numW, sel.Width);
-                        SetNudValue(this.numH, sel.Height);
-                        this.isPopulatingUi = false;
-                        OnCaptureControlChanged(this, EventArgs.Empty);
+                        this.captureConfig.CropX = Math.Max(0, saveX);
+                        this.captureConfig.CropY = Math.Max(0, saveY);
+                        this.captureConfig.CropW = sel.Width;
+                        this.captureConfig.CropH = sel.Height;
+                        FarmStore.SaveConfig(this.captureConfig);
 
                         RunSingleReadAsync();
                     }
@@ -1475,7 +1724,8 @@ namespace _4RTools.Forms
         private void OnResetClicked(object sender, EventArgs e)
         {
             this.tracker.Reset(DateTime.UtcNow, true);
-            this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_reset");
+            this.customStatusNotice = LocalizationManager.T("aureum_farm.status_reset");
+            this.customStatusNoticeIsWarning = false;
             RefreshStatsDisplay();
         }
 
@@ -1504,11 +1754,12 @@ namespace _4RTools.Forms
 
         private void OnManualZenyClicked(object sender, EventArgs e)
         {
+            long seedVal = this.tracker.CurrentZeny > 0 ? this.tracker.CurrentZeny : (this.hasPassiveLiveZeny ? this.passiveLiveZeny : 0);
             string input;
             if (!ShowZenyInputDialog(
                 LocalizationManager.T("aureum_farm.manual_zeny_title"),
                 LocalizationManager.T("aureum_farm.manual_zeny_prompt"),
-                this.tracker.CurrentZeny > 0 ? this.tracker.CurrentZeny.ToString(CultureInfo.InvariantCulture) : "",
+                seedVal > 0 ? seedVal.ToString(CultureInfo.InvariantCulture) : "",
                 out input))
             {
                 return;
@@ -1522,16 +1773,11 @@ namespace _4RTools.Forms
             }
 
             this.tracker.SetManualCurrentZeny(val, DateTime.UtcNow);
-            this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_manual", FarmSessionTracker.FormatZeny(val));
+            this.passiveLiveZeny = val;
+            this.hasPassiveLiveZeny = true;
+            this.customStatusNotice = LocalizationManager.T("aureum_farm.status_manual", FarmSessionTracker.FormatZeny(val));
+            this.customStatusNoticeIsWarning = false;
             RefreshStatsDisplay();
-        }
-
-        private void OnPreset1080pClicked(object sender, EventArgs e)
-        {
-            this.captureConfig.Apply1080pPreset();
-            LoadConfigToControls();
-            SetSourceMode("ocr", true);
-            RunSingleReadAsync();
         }
 
         private void OnSaveSessionClicked(object sender, EventArgs e)
@@ -1547,7 +1793,9 @@ namespace _4RTools.Forms
             this.savedSessions = FarmStore.LoadSessions();
             RefreshHistoryGrid();
             this.btnSubHistory.Text = LocalizationManager.T("aureum_farm.sub_history", this.savedSessions.Count);
-            this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_saved");
+            this.customStatusNotice = LocalizationManager.T("aureum_farm.status_saved");
+            this.customStatusNoticeIsWarning = false;
+            RefreshStatsDisplay();
         }
 
         private void RunSingleReadAsync()
@@ -1564,11 +1812,12 @@ namespace _4RTools.Forms
 
         private void ReadMemoryZenyNow()
         {
+            RefreshPassiveClientState();
             Client client = GetActiveClient();
             if (client == null || !client.HasMemorySupport || !client.IsProcessAlive())
             {
-                this.lblLastRead.Text = LocalizationManager.T("aureum_farm.no_digits");
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.mem_wait_client");
+                this.customStatusNotice = string.Empty;
+                this.customStatusNoticeIsWarning = false;
                 RefreshStatsDisplay();
                 return;
             }
@@ -1576,8 +1825,8 @@ namespace _4RTools.Forms
             int effAddr = ResolveEffectiveZenyAddress(client);
             if (effAddr == 0)
             {
-                this.lblLastRead.Text = LocalizationManager.T("aureum_farm.mem_no_addr_short");
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.mem_need_detect");
+                this.customStatusNotice = LocalizationManager.T("aureum_farm.mem_need_detect");
+                this.customStatusNoticeIsWarning = true;
                 RefreshStatsDisplay();
                 return;
             }
@@ -1585,20 +1834,21 @@ namespace _4RTools.Forms
             long zeny;
             if (client.TryReadZeny(out zeny))
             {
+                this.passiveLiveZeny = zeny;
+                this.hasPassiveLiveZeny = true;
+                this.customStatusNotice = string.Empty;
+                this.customStatusNoticeIsWarning = false;
+
                 bool glitch;
-                if (!this.tracker.IsEffectivelyPaused)
+                if (this.tracker.IsRunning && !this.tracker.IsEffectivelyPaused)
                 {
                     this.tracker.FeedReading(zeny, 1.0, DateTime.UtcNow, out glitch, true);
                 }
-                string zStr = FarmSessionTracker.FormatZeny(zeny) + " z";
-                this.lblLastRead.Text = zStr + " (100%)";
-                this.lblMemLiveValue.Text = zStr;
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.mem_read_ok", FarmSessionTracker.FormatZeny(zeny), "0x" + effAddr.ToString("X8"));
             }
             else
             {
-                this.lblLastRead.Text = LocalizationManager.T("aureum_farm.no_digits");
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.mem_read_fail", "0x" + effAddr.ToString("X8"));
+                this.customStatusNotice = LocalizationManager.T("aureum_farm.mem_read_fail", "0x" + effAddr.ToString("X8"));
+                this.customStatusNoticeIsWarning = true;
             }
 
             RefreshStatsDisplay();
@@ -1666,7 +1916,7 @@ namespace _4RTools.Forms
                         {
                             if (!this.IsDisposed)
                             {
-                                ApplyOcrResultOnUi(ocrRes, errMsg, attached);
+                                ApplyOcrResultOnUi(ocrRes, errMsg);
                             }
                             else if (ocrRes != null)
                             {
@@ -1687,60 +1937,57 @@ namespace _4RTools.Forms
             });
         }
 
-        private void ApplyOcrResultOnUi(FarmOcrResult ocrRes, string errMsg, bool attached)
+        private void ApplyOcrResultOnUi(FarmOcrResult ocrRes, string errMsg)
         {
-            if (ocrRes != null && ocrRes.PreviewBitmap != null)
+            if (ocrRes != null && ocrRes.PreviewBitmap != null && this.modalPreviewBox != null && !this.modalPreviewBox.IsDisposed)
             {
-                Image old = this.pbPreview.Image;
-                this.pbPreview.Image = ocrRes.PreviewBitmap;
+                Image old = this.modalPreviewBox.Image;
+                this.modalPreviewBox.Image = ocrRes.PreviewBitmap;
                 ocrRes.PreviewBitmap = null;
                 if (old != null) old.Dispose();
             }
 
             if (errMsg != null)
             {
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_error", errMsg);
+                this.customStatusNotice = LocalizationManager.T("aureum_farm.status_error", errMsg);
+                this.customStatusNoticeIsWarning = true;
                 if (ocrRes != null) ocrRes.Dispose();
+                RefreshStatsDisplay();
                 return;
             }
 
             if (ocrRes != null && ocrRes.Success)
             {
+                this.passiveLiveZeny = ocrRes.ParsedZeny;
+                this.hasPassiveLiveZeny = true;
                 bool glitch = false;
-                if (!this.tracker.IsEffectivelyPaused)
+                if (this.tracker.IsRunning && !this.tracker.IsEffectivelyPaused)
                 {
                     this.tracker.FeedReading(ocrRes.ParsedZeny, ocrRes.AverageConfidence, DateTime.UtcNow, out glitch, false);
                 }
 
-                this.lblLastRead.Text = string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0} ({1:0}%)",
-                    FarmSessionTracker.FormatZeny(ocrRes.ParsedZeny),
-                    ocrRes.AverageConfidence * 100.0);
-
                 if (glitch)
                 {
-                    this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_glitch", FarmSessionTracker.FormatZeny(ocrRes.ParsedZeny));
+                    this.customStatusNotice = LocalizationManager.T("aureum_farm.status_glitch", FarmSessionTracker.FormatZeny(ocrRes.ParsedZeny));
+                    this.customStatusNoticeIsWarning = true;
                 }
                 else
                 {
-                    this.lblOcrStatus.Text = LocalizationManager.T(
-                        "aureum_farm.status_ok",
-                        FarmSessionTracker.FormatZeny(ocrRes.ParsedZeny),
-                        ocrRes.EffectiveThreshold);
+                    this.customStatusNotice = string.Empty;
+                    this.customStatusNoticeIsWarning = false;
                 }
             }
             else
             {
-                this.lblLastRead.Text = LocalizationManager.T("aureum_farm.no_digits");
-                this.lblOcrStatus.Text = LocalizationManager.T("aureum_farm.status_no_digits");
+                this.customStatusNotice = LocalizationManager.T("aureum_farm.status_no_digits");
+                this.customStatusNoticeIsWarning = true;
             }
 
             if (ocrRes != null) ocrRes.Dispose();
-            RefreshStatsDisplay(attached);
+            RefreshStatsDisplay();
         }
 
-        private void RefreshStatsDisplay(bool? attachedOverride = null)
+        private void RefreshStatsDisplay()
         {
             if (this.IsDisposed) return;
 
@@ -1759,10 +2006,9 @@ namespace _4RTools.Forms
 
             string mapStr = string.IsNullOrEmpty(this.liveMapCode) ? "-" : this.liveMapCode;
             this.lblSubStats.Text = LocalizationManager.T(
-                "aureum_farm.sub_stats",
+                "aureum_farm.sub_stats_clean",
                 FarmSessionTracker.FormatZeny(this.tracker.ZenyGained),
                 FarmSessionTracker.FormatZeny(this.tracker.ExtraLootZeny),
-                FarmSessionTracker.FormatZeny(this.tracker.CurrentZeny),
                 mapStr);
 
             bool dark = ThemeManager.IsDarkMode;
@@ -1795,53 +2041,92 @@ namespace _4RTools.Forms
                 this.lblZphBig.ForeColor = green;
             }
 
-            this.btnStartStop.Text = this.tracker.IsRunning
-                ? LocalizationManager.T("aureum_farm.stop")
-                : LocalizationManager.T("aureum_farm.start");
-            this.btnPauseResume.Enabled = this.tracker.IsRunning;
-            this.btnPauseResume.Text = this.tracker.IsPaused
-                ? LocalizationManager.T("aureum_farm.resume")
-                : LocalizationManager.T("aureum_farm.pause");
-
-            Client client = GetActiveClient();
-            bool memConnected = client != null && client.HasMemorySupport && client.IsProcessAlive();
-            int effAddr = ResolveEffectiveZenyAddress(client);
-
-            if (string.Equals(this.activeSourceMode, "memory", StringComparison.OrdinalIgnoreCase))
+            if (this.tracker.IsRunning)
             {
-                this.lblClientAttachInfo.Text = memConnected
-                    ? LocalizationManager.T("aureum_farm.client_mem_ready")
-                    : LocalizationManager.T("aureum_farm.client_mem_none");
-                this.lblMemClientState.Text = memConnected
-                    ? LocalizationManager.T("aureum_farm.mem_client_connected", string.IsNullOrEmpty(this.liveCharacterName) ? client.processName : this.liveCharacterName)
-                    : LocalizationManager.T("aureum_farm.mem_client_disconnected");
-                this.lblMemClientState.ForeColor = memConnected ? green : amber;
-
-                if (effAddr != 0)
-                {
-                    int hpAddr = client != null ? client.CurrentHpAddress : 0;
-                    long diff = hpAddr > 0 ? ((long)effAddr - hpAddr) : 0;
-                    string offsetStr = hpAddr > 0
-                        ? (diff >= 0 ? ("HP +0x" + diff.ToString("X")) : ("HP -0x" + Math.Abs(diff).ToString("X")))
-                        : "-";
-                    this.lblMemAddressDetail.Text = string.Format(CultureInfo.InvariantCulture, "0x{0:X8}  ({1})", effAddr, offsetStr);
-                }
-                else
-                {
-                    this.lblMemAddressDetail.Text = LocalizationManager.T("aureum_farm.mem_no_addr_detail");
-                }
-
-                this.lblMemLiveValue.Text = this.tracker.CurrentZeny > 0
-                    ? (FarmSessionTracker.FormatZeny(this.tracker.CurrentZeny) + " z")
-                    : "- z";
-                this.lblMemLiveValue.ForeColor = this.tracker.CurrentZeny > 0 ? green : muted;
+                this.btnStartStop.Text = "\u25A0  " + LocalizationManager.T("aureum_farm.stop");
+                this.btnStartStop.BackColor = dark ? Color.FromArgb(148, 42, 42) : Color.FromArgb(186, 48, 48);
+                this.btnStartStop.ForeColor = Color.White;
+                this.btnStartStop.FlatAppearance.BorderColor = dark ? Color.FromArgb(212, 84, 84) : Color.FromArgb(142, 32, 32);
             }
             else
             {
-                bool attached = attachedOverride.HasValue ? attachedOverride.Value : (GetAttachedClientHandle() != IntPtr.Zero);
-                this.lblClientAttachInfo.Text = attached
-                    ? LocalizationManager.T("aureum_farm.client_attached")
-                    : LocalizationManager.T("aureum_farm.client_desktop");
+                this.btnStartStop.Text = "\u25B6  " + LocalizationManager.T("aureum_farm.start");
+                this.btnStartStop.BackColor = dark ? Color.FromArgb(212, 175, 55) : Color.FromArgb(184, 138, 28);
+                this.btnStartStop.ForeColor = dark ? Color.FromArgb(18, 12, 3) : Color.White;
+                this.btnStartStop.FlatAppearance.BorderColor = dark ? Color.FromArgb(244, 217, 122) : Color.FromArgb(148, 108, 16);
+            }
+
+            this.btnPauseResume.Enabled = this.tracker.IsRunning;
+            this.btnPauseResume.Invalidate();
+            this.farmToolTip.SetToolTip(
+                this.btnPauseResume,
+                LocalizationManager.T(this.tracker.IsPaused ? "aureum_farm.resume" : "aureum_farm.pause"));
+
+            Client client = GetActiveClient();
+            bool memConnected = client != null && client.HasMemorySupport && client.IsProcessAlive();
+            bool isOcr = string.Equals(this.activeSourceMode, "ocr", StringComparison.OrdinalIgnoreCase);
+
+            if (this.playerStatusDot != null)
+            {
+                this.playerStatusDot.BackColor = memConnected ? green : amber;
+            }
+
+            if (!string.IsNullOrWhiteSpace(this.liveCharacterName))
+            {
+                this.lblCharName.Text = this.liveCharacterName;
+            }
+            else if (memConnected && client != null && !string.IsNullOrWhiteSpace(client.processName))
+            {
+                this.lblCharName.Text = client.processName;
+            }
+            else
+            {
+                this.lblCharName.Text = LocalizationManager.T("aureum_farm.waiting_game");
+            }
+
+            this.lblMapInfo.Text = LocalizationManager.T("aureum_farm.map_label", mapStr);
+
+            if (!string.IsNullOrEmpty(this.customStatusNotice))
+            {
+                this.lblSimpleStatus.Text = this.customStatusNotice;
+                this.lblSimpleStatus.ForeColor = this.customStatusNoticeIsWarning ? amber : green;
+            }
+            else if (isOcr)
+            {
+                this.lblSimpleStatus.Text = LocalizationManager.T("aureum_farm.status_ocr_ready");
+                this.lblSimpleStatus.ForeColor = muted;
+            }
+            else if (memConnected)
+            {
+                this.lblSimpleStatus.Text = LocalizationManager.T("aureum_farm.status_auto_ready");
+                this.lblSimpleStatus.ForeColor = green;
+            }
+            else
+            {
+                this.lblSimpleStatus.Text = LocalizationManager.T("aureum_farm.status_auto_waiting");
+                this.lblSimpleStatus.ForeColor = muted;
+            }
+
+            long displayZeny = this.tracker.CurrentZeny > 0
+                ? this.tracker.CurrentZeny
+                : (this.hasPassiveLiveZeny ? this.passiveLiveZeny : 0);
+            bool hasBalance = this.tracker.StartZeny.HasValue || this.hasPassiveLiveZeny;
+
+            this.lblLiveZeny.Text = hasBalance
+                ? (FarmSessionTracker.FormatZeny(displayZeny) + " z")
+                : "- z";
+            this.lblLiveZeny.ForeColor = hasBalance ? green : muted;
+
+            if (this.tracker.StartZeny.HasValue)
+            {
+                this.lblSessionDelta.Text = LocalizationManager.T(
+                    "aureum_farm.session_delta",
+                    FarmSessionTracker.FormatZeny(this.tracker.StartZeny.Value),
+                    (this.tracker.ZenyGained >= 0 ? "+" : "") + FarmSessionTracker.FormatZeny(this.tracker.ZenyGained));
+            }
+            else
+            {
+                this.lblSessionDelta.Text = LocalizationManager.T("aureum_farm.session_delta_idle");
             }
 
             if (this.miniHud != null && !this.miniHud.IsDisposed && this.miniHud.Visible)
@@ -2026,24 +2311,12 @@ namespace _4RTools.Forms
             this.btnToggleHud.Text = LocalizationManager.T("aureum_farm.mini_hud");
             this.btnSaveSession.Text = LocalizationManager.T("aureum_farm.save_session");
 
-            this.rbModeMemory.Text = LocalizationManager.T("aureum_farm.mode_memory");
-            this.rbModeOcr.Text = LocalizationManager.T("aureum_farm.mode_ocr");
-            this.lblMemAddr.Text = LocalizationManager.T("aureum_farm.mem_addr_label");
-            this.btnApplyMemAddr.Text = LocalizationManager.T("aureum_farm.mem_apply");
-            this.btnCopyMemAddr.Text = LocalizationManager.T("aureum_farm.mem_copy");
-            this.lblMemNote.Text = LocalizationManager.T("aureum_farm.mem_note");
-
-            this.btnResetFarm.Text = LocalizationManager.T("aureum_farm.reset");
             this.btnAddLoot.Text = LocalizationManager.T("aureum_farm.add_loot");
             this.btnManualZeny.Text = LocalizationManager.T("aureum_farm.manual_zeny");
-            this.btnPreset1080p.Text = LocalizationManager.T("aureum_farm.preset_1080p");
-
-            this.chkRelativeClient.Text = LocalizationManager.T("aureum_farm.relative_client");
-            this.lblThreshold.Text = LocalizationManager.T("aureum_farm.threshold");
-            this.chkAutoThreshold.Text = LocalizationManager.T("aureum_farm.auto_threshold");
-            this.chkInvertOcr.Text = LocalizationManager.T("aureum_farm.invert_ocr");
             this.lblInterval.Text = LocalizationManager.T("aureum_farm.interval_s");
             this.chkPauseInTown.Text = LocalizationManager.T("aureum_farm.pause_in_town");
+            this.btnOpenConfig.Text = LocalizationManager.T("aureum_farm.configure_reading");
+            this.lblZenyCaption.Text = LocalizationManager.T("aureum_farm.zeny_caption");
 
             this.btnExportCsv.Text = LocalizationManager.T("aureum_farm.export_csv");
             this.btnDeleteSession.Text = LocalizationManager.T("aureum_farm.delete_session");
@@ -2055,13 +2328,15 @@ namespace _4RTools.Forms
             this.dgvHistory.Columns["colProfit"].HeaderText = LocalizationManager.T("aureum_farm.col_profit");
             this.dgvHistory.Columns["colRate"].HeaderText = LocalizationManager.T("aureum_farm.col_rate");
 
-            UpdateModeDependentTexts();
-
             this.farmToolTip.SetToolTip(this.btnStartStop, LocalizationManager.T("tooltip.aureum_farm_start"));
+            this.farmToolTip.SetToolTip(this.btnResetFarm, LocalizationManager.T("tooltip.aureum_farm_reset"));
             this.farmToolTip.SetToolTip(this.btnAddLoot, LocalizationManager.T("tooltip.aureum_farm_loot"));
             this.farmToolTip.SetToolTip(this.btnManualZeny, LocalizationManager.T("tooltip.aureum_farm_manual"));
             this.farmToolTip.SetToolTip(this.btnToggleHud, LocalizationManager.T("tooltip.aureum_farm_hud"));
             this.farmToolTip.SetToolTip(this.chkPauseInTown, LocalizationManager.T("tooltip.aureum_farm_town"));
+            this.farmToolTip.SetToolTip(this.btnSettings, LocalizationManager.T("tooltip.aureum_farm_settings"));
+            this.farmToolTip.SetToolTip(this.btnOpenConfig, LocalizationManager.T("tooltip.aureum_farm_settings"));
+            this.farmToolTip.SetToolTip(this.btnRefreshNow, LocalizationManager.T("tooltip.aureum_farm_refresh"));
 
             RefreshStatsDisplay();
             RefreshHistoryGrid();
@@ -2072,11 +2347,12 @@ namespace _4RTools.Forms
             bool dark = ThemeManager.IsDarkMode;
             Color cardBg = dark ? Color.FromArgb(30, 21, 7) : Color.FromArgb(255, 252, 243);
             Color border = dark ? Color.FromArgb(89, 66, 20) : Color.FromArgb(212, 192, 152);
-            Color goldBtnBg = dark ? Color.FromArgb(212, 175, 55) : Color.FromArgb(184, 138, 28);
-            Color goldBtnFore = dark ? Color.FromArgb(18, 12, 3) : Color.White;
-            Color goldBtnBorder = dark ? Color.FromArgb(244, 217, 122) : Color.FromArgb(148, 108, 16);
+            Color dividerColor = dark ? Color.FromArgb(68, 50, 16) : Color.FromArgb(224, 208, 174);
+            Color secondaryBtnBg = dark ? Color.FromArgb(44, 31, 10) : Color.FromArgb(245, 234, 204);
+            Color secondaryBtnFore = dark ? Color.FromArgb(238, 224, 190) : Color.FromArgb(46, 32, 12);
+            Color secondaryBtnBorder = dark ? Color.FromArgb(98, 72, 24) : Color.FromArgb(196, 174, 132);
 
-            ModernCardPanel[] cards = new ModernCardPanel[] { this.cardStats, this.cardCaptureConfig, this.cardPreview };
+            ModernCardPanel[] cards = new ModernCardPanel[] { this.cardStats, this.cardPlayer };
             for (int i = 0; i < cards.Length; i++)
             {
                 if (cards[i] != null)
@@ -2086,24 +2362,39 @@ namespace _4RTools.Forms
                 }
             }
 
-            if (this.btnSelectRegion != null)
+            if (this.pnlStatsDivider != null)
             {
-                this.btnSelectRegion.FlatStyle = FlatStyle.Flat;
-                this.btnSelectRegion.BackColor = goldBtnBg;
-                this.btnSelectRegion.ForeColor = goldBtnFore;
-                this.btnSelectRegion.FlatAppearance.BorderColor = goldBtnBorder;
-                this.btnSelectRegion.FlatAppearance.BorderSize = 1;
+                this.pnlStatsDivider.BackColor = dividerColor;
+            }
+            if (this.pnlPlayerVerticalDivider != null)
+            {
+                this.pnlPlayerVerticalDivider.BackColor = dividerColor;
             }
 
-            if (this.pnlMemoryTelemetry != null)
+            Button[] secondaryButtons = new Button[]
             {
-                this.pnlMemoryTelemetry.BackColor = dark ? Color.FromArgb(20, 14, 4) : Color.FromArgb(250, 244, 226);
-                this.lblMemAddressDetail.ForeColor = dark ? Color.FromArgb(196, 178, 136) : Color.FromArgb(92, 74, 40);
-            }
-
-            if (this.pbPreview != null)
+                this.btnToggleHud,
+                this.btnSaveSession,
+                this.btnSettings,
+                this.btnPauseResume,
+                this.btnResetFarm,
+                this.btnAddLoot,
+                this.btnManualZeny,
+                this.btnOpenConfig,
+                this.btnRefreshNow,
+                this.btnExportCsv,
+                this.btnDeleteSession,
+                this.btnClearHistory
+            };
+            for (int i = 0; i < secondaryButtons.Length; i++)
             {
-                this.pbPreview.BackColor = dark ? Color.FromArgb(16, 11, 3) : Color.FromArgb(250, 244, 226);
+                Button b = secondaryButtons[i];
+                if (b == null) continue;
+                b.FlatStyle = FlatStyle.Flat;
+                b.BackColor = secondaryBtnBg;
+                b.ForeColor = secondaryBtnFore;
+                b.FlatAppearance.BorderColor = secondaryBtnBorder;
+                b.FlatAppearance.BorderSize = 1;
             }
 
             if (this.dgvHistory != null)
@@ -2173,11 +2464,6 @@ namespace _4RTools.Forms
                 {
                     this.miniHud.Dispose();
                     this.miniHud = null;
-                }
-                if (this.pbPreview != null && this.pbPreview.Image != null)
-                {
-                    this.pbPreview.Image.Dispose();
-                    this.pbPreview.Image = null;
                 }
                 if (this.farmToolTip != null)
                 {

@@ -7,7 +7,7 @@
 <br /><br />
 
 [![Plataforma](https://img.shields.io/badge/Windows-.NET%204.7.2-D4AF37?style=for-the-badge&labelColor=120C03)](#compila%C3%A7%C3%A3o-e-testes)
-[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.2.0%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
+[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.2.1%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20EN--US-A67E1A?style=for-the-badge&labelColor=120C03)](#interface-e-identidade-visual)
 
 **Suíte oficial tudo-em-um em um único executável (`AureumTools.exe`) para o [AureumRO](https://aureumro.com/).**  

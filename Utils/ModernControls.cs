@@ -369,13 +369,24 @@ namespace _4RTools.Utils
                         break;
 
                     case SidebarIconKind.AureumFarm:
-                        // Coin + upward growth chart for AureumFarm
-                        g.DrawEllipse(pen, r.X + 1, r.Y + 4, 8, 8);
-                        g.DrawLine(pen, r.X + 5, r.Y + 6, r.X + 5, r.Y + 10);
-                        g.DrawLine(pen, r.X + 3, r.Y + 8, r.X + 7, r.Y + 8);
-                        g.DrawLine(pen, r.X + 8, r.Y + 6, r.Right - 1, r.Y + 2);
-                        g.DrawLine(pen, r.Right - 4, r.Y + 2, r.Right - 1, r.Y + 2);
-                        g.DrawLine(pen, r.Right - 1, r.Y + 2, r.Right - 1, r.Y + 5);
+                        // Clean '$' currency emblem for AureumFarm
+                        System.Drawing.Text.TextRenderingHint prevHint = g.TextRenderingHint;
+                        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                        try
+                        {
+                            Font dollarFont = FontManager.Get(10F, FontStyle.Bold);
+                            using (StringFormat fmt = new StringFormat())
+                            {
+                                fmt.Alignment = StringAlignment.Center;
+                                fmt.LineAlignment = StringAlignment.Center;
+                                RectangleF glyphRect = new RectangleF(r.X - 1F, r.Y - 1F, r.Width + 2F, r.Height + 2F);
+                                g.DrawString("$", dollarFont, brush, glyphRect, fmt);
+                            }
+                        }
+                        finally
+                        {
+                            g.TextRenderingHint = prevHint;
+                        }
                         break;
 
                     case SidebarIconKind.AureumAI:

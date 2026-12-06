@@ -190,7 +190,7 @@ namespace _4RTools.Forms
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.ClientSize = new Size(868, 676 + TAB_BAR_HEIGHT);
+            this.ClientSize = new Size(960, 716 + TAB_BAR_HEIGHT);
             this.DoubleBuffered = true;
             this.Tag = ThemeManager.TAG_CANVAS;
             this.Icon = Resources._4RTools.ETCResource.logo_4rtools_off;
@@ -212,7 +212,7 @@ namespace _4RTools.Forms
             {
                 Location = new Point(0, 0),
                 Name = "panelAccountTabBar",
-                Size = new Size(868, TAB_BAR_HEIGHT - 1),
+                Size = new Size(960, TAB_BAR_HEIGHT - 1),
                 Tag = ThemeManager.TAG_TOPBAR
             };
 
@@ -233,7 +233,7 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = FontManager.Bold(8.5F),
-                Location = new Point(690, 6),
+                Location = new Point(782, 6),
                 Name = "btnStartAllAccounts",
                 Size = new Size(82, 27),
                 Text = "Start All",
@@ -245,7 +245,7 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = FontManager.Bold(8.5F),
-                Location = new Point(778, 6),
+                Location = new Point(870, 6),
                 Name = "btnStopAllAccounts",
                 Size = new Size(82, 27),
                 Text = "Stop All",
@@ -260,14 +260,14 @@ namespace _4RTools.Forms
             {
                 Location = new Point(0, TAB_BAR_HEIGHT - 1),
                 Name = "panelTabBarDivider",
-                Size = new Size(868, 1)
+                Size = new Size(960, 1)
             };
 
             this.panelHost = new Panel
             {
                 Location = new Point(0, TAB_BAR_HEIGHT),
                 Name = "panelAccountHost",
-                Size = new Size(868, 676)
+                Size = new Size(960, 716)
             };
 
             this.Controls.Add(this.panelTabBar);
@@ -288,7 +288,7 @@ namespace _4RTools.Forms
                     TopLevel = false,
                     FormBorderStyle = FormBorderStyle.None,
                     Location = new Point(0, 0),
-                    Size = new Size(868, 676),
+                    Size = new Size(960, 716),
                     Dock = DockStyle.Fill,
                     Name = "AccountContainer" + (slotIndex + 1)
                 };
