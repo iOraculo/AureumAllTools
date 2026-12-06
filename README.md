@@ -7,7 +7,7 @@
 <br /><br />
 
 [![Plataforma](https://img.shields.io/badge/Windows-.NET%204.7.2-D4AF37?style=for-the-badge&labelColor=120C03)](#compila%C3%A7%C3%A3o-e-testes)
-[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.0.0%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
+[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.0.1%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20EN--US-A67E1A?style=for-the-badge&labelColor=120C03)](#interface-e-identidade-visual)
 
 **Suíte oficial tudo-em-um em um único executável (`AureumTools.exe`) para o [AureumRO](https://aureumro.com/).**  
@@ -21,7 +21,7 @@ Reúne em um só aplicativo nativo Windows: **AureumTools** (Multi-Conta 3 em 1,
 
 ### ⚔️ AureumTools (Combate, Multi-Conta 3 em 1 & Aureum Hub)
 - **Multi-Conta 3 em 1:** 3 contas independentes (`Conta 1 | Conta 2 | Conta 3`) em uma única janela.
-- **Aureum Hub:** Hora da Votação (12h + lembrete), Coleção de Cartas (28 coleções / 140 cartas) e Coleção de Mapas (311 mapas / 27 cidades com setas e drops).
+- **Aureum Hub:** Coleção de Cartas (28 coleções / 140 cartas) e Coleção de Mapas (311 mapas / 27 cidades com setas, drops e localizador de mapa atual).
 - **Combate & Utilidades:** Autopot + Yggdrasil unificados, Spammer com prioridade de ações, Auto-skill por classe, Consumíveis (Comuns & ROPs), Anti-debuffs, Macros (Troca / Músicas / ATK×DEF), Montaria (Rédea), `@refresh` e Auto-Fuga.
 
 ### ❖ AureumAI v3.1.5 (Embutido)
@@ -30,7 +30,7 @@ Reúne em um só aplicativo nativo Windows: **AureumTools** (Multi-Conta 3 em 1,
 
 ### ☑ Auto-Voter (AureumVoter 100% Nativo em C#)
 - **Zero Python / Zero Playwright:** controla diretamente o **Microsoft Edge** ou **Google Chrome** instalado via Chrome DevTools Protocol (`ClientWebSocket`).
-- **Aba dedicada `Auto-Voter`:** resumo de contas, tabela ao vivo (duplo clique para pausar/reativar), adição rápida (`+ Conta`), console em tempo real, agendamento 12h no Agendador de Tarefas do Windows (`AureumVoter_12h`) e acesso ao **Painel Web completo** (lote, webhooks Discord, paralelismo, retenção e screenshots de erro).
+- **Aba dedicada `Auto-Voter` unificada:** duas sub-abas integradas — **Auto-Voter (Contas & 12h)** (resumo, tabela ao vivo, `+ Conta`, console, agendamento 12h `AureumVoter_12h` e **Painel Web completo**) e **Hora da Votação (Timer 12h)** (topsites oficiais, ajuste manual do último horário e lembrete sonoro/desktop).
 - **Compatível com agendamento e linha de comando (CLI):**
   ```powershell
   AureumTools.exe --voter --headless --sem-pausa

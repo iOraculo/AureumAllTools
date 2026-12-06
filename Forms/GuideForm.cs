@@ -671,21 +671,14 @@ namespace _4RTools.Forms
                     Key = "aureum_hub",
                     BadgeSymbol = "★",
                     AccentColor = Color.FromArgb(234, 179, 8),
-                    TitlePt = "11. Aureum Hub (Votos, Cartas & Mapas)",
-                    TaglinePt = "Companheiro exclusivo do AureumRO com timers e rastreador completo",
-                    TipPt = "★ Dica: já votou pelo celular? Digite a hora do último voto (ex.: 14:30) e clique em 'Definir' para calcular automaticamente quanto tempo falta!",
-                    TitleEn = "11. Aureum Hub (Votes, Cards & Maps)",
-                    TaglineEn = "Exclusive AureumRO companion with vote timers and full collection trackers",
-                    TipEn = "★ Tip: already voted on mobile? Enter your last vote time (e.g., 14:30) and click 'Set' to automatically calculate the remaining cooldown!",
+                    TitlePt = "11. Aureum Hub (Cartas & Mapas)",
+                    TaglinePt = "Rastreador completo de Coleção de Cartas (28) e Mapas (311) do AureumRO",
+                    TipPt = "★ Dica: na aba Mapas, clique em 'Mapa atual' para localizar instantaneamente o mapa em que seu personagem está e ver os drops necessários!",
+                    TitleEn = "11. Aureum Hub (Cards & Maps)",
+                    TaglineEn = "Complete AureumRO Card Collection (28) and Map Collection (311) tracker",
+                    TipEn = "★ Tip: in the Maps tab, click 'Current map' to jump straight to your character's live map and inspect required drops!",
                     Steps = new List<GuideStepData>
                     {
-                        new GuideStepData
-                        {
-                            HeadingPt = "▸ Hora da Votação (Timer 12h + Lembrete)",
-                            DescPt = "Acompanha os topsites oficiais do AureumRO, calcula o tempo restante a partir da hora do último voto e avisa na área de trabalho quando liberar de novo.",
-                            HeadingEn = "▸ Vote Time (12h Timer + Reminder)",
-                            DescEn = "Tracks official AureumRO topsites, calculates remaining time from your last vote timestamp, and sends desktop reminders when ready."
-                        },
                         new GuideStepData
                         {
                             HeadingPt = "▸ Coleção de Cartas (28 Coleções / 140 Cartas)",
@@ -765,12 +758,12 @@ namespace _4RTools.Forms
                     Key = "aureum_voter",
                     BadgeSymbol = "☑",
                     AccentColor = Color.FromArgb(50, 196, 120),
-                    TitlePt = "14. Auto-Voter (Roleta & Votação Automática 12h)",
-                    TaglinePt = "Automação nativa via Edge/Chrome sem precisar de Python nem janela CMD",
-                    TipPt = "★ Dica: ative o Agendamento 12h (ex.: 08:00 e 20:00) para o Windows executar AureumTools.exe --voter --headless --sem-pausa em segundo plano!",
-                    TitleEn = "14. Auto-Voter (Daily Roulette & 12h Auto-Voting)",
-                    TaglineEn = "Native Edge/Chrome automation without Python or external CMD windows",
-                    TipEn = "★ Tip: enable the 12h Schedule (e.g., 08:00 and 20:00) so Windows runs AureumTools.exe --voter --headless --sem-pausa silently in the background!",
+                    TitlePt = "14. Auto-Voter & Hora da Votação (12h)",
+                    TaglinePt = "Automação nativa via Edge/Chrome unificada ao Timer Manual 12h e lembretes",
+                    TipPt = "★ Dica: já votou pelo celular? Abra a sub-aba 'Hora da Votação (Timer 12h)' aqui mesmo no Auto-Voter, digite a hora (ex.: 14:30) e clique em 'Definir'!",
+                    TitleEn = "14. Auto-Voter & Vote Time (12h)",
+                    TaglineEn = "Native Edge/Chrome automation unified with manual 12h Vote Timer and reminders",
+                    TipEn = "★ Tip: already voted on mobile? Switch to 'Vote Time (12h Timer)' right inside Auto-Voter, enter the time (e.g., 14:30) and click 'Set'!",
                     Steps = new List<GuideStepData>
                     {
                         new GuideStepData
@@ -786,6 +779,13 @@ namespace _4RTools.Forms
                             DescPt = "Defina a hora inicial (ex.: 08:00) e clique em 'Ativar 12h' para criar a tarefa AureumVoter_12h no Agendador de Tarefas do Windows com duas execuções diárias.",
                             HeadingEn = "▸ 12h Automatic Scheduling",
                             DescEn = "Set the initial time (e.g., 08:00) and click 'Enable 12h' to register the AureumVoter_12h task in Windows Task Scheduler running twice daily."
+                        },
+                        new GuideStepData
+                        {
+                            HeadingPt = "▸ Hora da Votação (Timer 12h + Lembrete)",
+                            DescPt = "Na sub-aba 'Hora da Votação (Timer 12h)', acompanhe os topsites oficiais, ajuste o último horário manualmente e receba alerta sonoro/desktop quando liberar.",
+                            HeadingEn = "▸ Vote Time (12h Timer + Reminder)",
+                            DescEn = "In the 'Vote Time (12h Timer)' sub-tab, track official topsites, manually adjust last vote timestamps, and receive sound/desktop notifications when ready."
                         }
                     }
                 }

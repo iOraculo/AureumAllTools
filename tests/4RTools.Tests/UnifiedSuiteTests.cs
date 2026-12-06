@@ -291,10 +291,23 @@ namespace _4RTools.Tests
                 aiForm.ApplyCustomThemeStyling();
                 voterForm.ApplyCustomThemeStyling();
 
+                Assert.Equal("auto", voterForm.ActiveSubTab);
+                Assert.Single(voterForm.Controls.Find("btnVoterSubAuto", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterSubManual", true));
+                Assert.Single(voterForm.Controls.Find("btnOpenVotePage", true));
+                Assert.Single(voterForm.Controls.Find("btnMarkAllVoted", true));
+                Assert.Single(voterForm.Controls.Find("panelTopsitesList", true));
+
+                voterForm.SelectSubTab("manual");
+                Assert.Equal("manual", voterForm.ActiveSubTab);
+                voterForm.SelectSubTab("auto");
+                Assert.Equal("auto", voterForm.ActiveSubTab);
+
                 LocalizationManager.SetLanguage(LocalizationManager.LANG_EN_US);
                 subject.Notify(new _4RTools.Utils.Message(MessageCode.LANGUAGE_CHANGED, LocalizationManager.LANG_EN_US));
                 Assert.Contains("AureumRO", aiForm.Controls.Find("lblAureumAiRoFolder", true)[0].Text);
                 Assert.Contains("Open Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
+                Assert.Contains("Vote Time", voterForm.Controls.Find("btnVoterSubManual", true)[0].Text);
             }
 
             using (MultiAccountShellForm shell = new MultiAccountShellForm())

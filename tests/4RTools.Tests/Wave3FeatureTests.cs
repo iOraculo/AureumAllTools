@@ -1901,13 +1901,10 @@ namespace _4RTools.Tests
             using (AureumHubForm hub = new AureumHubForm(subject, false))
             {
                 hub.Show();
-                Assert.Equal("vote", hub.ActiveMainSubTab);
-
-                // Switch to Collection -> Cards
-                hub.SelectMainSubTab("collection");
-                Assert.Equal("collection", hub.ActiveMainSubTab);
                 Assert.Equal("cards", hub.ActiveCollectionSubTab);
                 Assert.Equal(28, hub.VisibleCardCollectionCount);
+                Assert.Empty(hub.Controls.Find("panelAureumVote", true));
+                Assert.Empty(hub.Controls.Find("btnAureumSubVote", true));
 
                 // Click Poring card in collection #01 -> strikes through & persists!
                 System.Windows.Forms.Control[] poringBtns = hub.Controls.Find("btnCard_01_4001", true);
@@ -2324,11 +2321,10 @@ namespace _4RTools.Tests
                 {
                     Assert.Single(hub.Controls.Find("btnLocateCurrentMap", true));
 
-                    // Jump straight from Vote tab to a collection map by code (with .rsw suffix).
+                    // Jump directly to a collection map by code (with .rsw suffix).
                     hub.UpdateLiveCurrentMap("prt_fild08.rsw");
                     Assert.Equal("prt_fild08", hub.LiveCurrentMapCode);
                     Assert.True(hub.SelectMapByCode("prt_fild08.rsw"));
-                    Assert.Equal("collection", hub.ActiveMainSubTab);
                     Assert.Equal("maps", hub.ActiveCollectionSubTab);
                     Assert.Equal("prt_fild08", hub.SelectedMapCode);
 

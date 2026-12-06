@@ -2049,16 +2049,7 @@ namespace _4RTools.Forms
 
         public void SetAureumHubWindow()
         {
-            bool enableAlerts = !this.isEmbeddedTab || this.session.SlotIndex == 0;
-            AureumHubForm frm = new AureumHubForm(this.subject, enableAlerts);
-            frm.VoteNotificationRequested += msg =>
-            {
-                Action<string> handler = this.VoteNotificationRequested;
-                if (handler != null)
-                {
-                    handler(msg);
-                }
-            };
+            AureumHubForm frm = new AureumHubForm(this.subject, false);
             this.aureumHubForm = frm;
             RegisterSectionForm("aureum", frm);
         }
@@ -2072,7 +2063,16 @@ namespace _4RTools.Forms
 
         public void SetAureumVoterWindow()
         {
-            AureumVoterForm frm = new AureumVoterForm(this.subject);
+            bool enableAlerts = !this.isEmbeddedTab || this.session.SlotIndex == 0;
+            AureumVoterForm frm = new AureumVoterForm(this.subject, enableAlerts);
+            frm.VoteNotificationRequested += msg =>
+            {
+                Action<string> handler = this.VoteNotificationRequested;
+                if (handler != null)
+                {
+                    handler(msg);
+                }
+            };
             this.aureumVoterForm = frm;
             RegisterSectionForm("aureum_voter", frm);
         }

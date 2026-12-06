@@ -17,9 +17,7 @@ namespace _4RTools.Forms
     public sealed class AureumHubForm : Form, IObserver
     {
         private readonly Subject subject;
-        private readonly bool enableVoteAlertDispatch;
         private readonly AureumCatalogData catalog;
-        private List<AureumVoteSite> activeTopsites;
         private AureumProgressData progress;
 
         private readonly List<Font> ownedFonts = new List<Font>();
@@ -31,31 +29,17 @@ namespace _4RTools.Forms
         private Font gridStrikeFont;
 
         private ToolTip hubToolTip;
-        private System.Windows.Forms.Timer voteTickTimer;
         private System.Windows.Forms.Timer copyFeedbackTimer;
         private Button copyFeedbackButton;
         private string copyFeedbackOriginalText;
 
         // Top sub-tabs
-        private SegmentedTabButton btnSubVote;
-        private SegmentedTabButton btnSubCollection;
         private SegmentedTabButton btnSubCards;
         private SegmentedTabButton btnSubMaps;
 
         // Content hosts
-        private Panel panelVote;
         private Panel panelCards;
         private Panel panelMaps;
-
-        // Voting controls
-        private Button btnOpenVotePage;
-        private Button btnMarkAllVoted;
-        private Button btnRefreshTopsites;
-        private Panel panelTopsitesList;
-        private CheckBox chkVoteReminder;
-        private CheckBox chkVoteSound;
-        private Label lblVoteStatusInfo;
-        private readonly List<VoteSiteCardControls> voteCardControls = new List<VoteSiteCardControls>();
 
         // Card collection controls
         private ComboBox cbCardCategory;
@@ -84,41 +68,19 @@ namespace _4RTools.Forms
         private List<AureumMapEntry> currentlyVisibleMaps = new List<AureumMapEntry>();
         private string liveCurrentMapCode = string.Empty;
 
-        private string activeMainSubTab = "vote"; // "vote" | "collection"
         private string activeCollectionSubTab = "cards"; // "cards" | "maps"
         private bool isPopulatingUi;
-        private bool isRefreshingRemoteTopsites;
 
-        public string ActiveMainSubTab { get { return this.activeMainSubTab; } }
         public string ActiveCollectionSubTab { get { return this.activeCollectionSubTab; } }
         public int VisibleCardCollectionCount { get { return this.currentlyVisibleCardCollections.Count; } }
         public int VisibleMapCount { get { return this.currentlyVisibleMaps.Count; } }
         public string LiveCurrentMapCode { get { return this.liveCurrentMapCode; } }
         public string SelectedMapCode { get { AureumMapEntry e = GetSelectedMapEntry(); return e != null ? e.MapCode : string.Empty; } }
 
-        public event Action<string> VoteNotificationRequested;
-
-        private sealed class VoteSiteCardControls
-        {
-            public AureumVoteSite Site;
-            public Panel CardPanel;
-            public StatusDot Dot;
-            public Label TitleLabel;
-            public Label SubLabel;
-            public Label CountdownLabel;
-            public Button VoteButton;
-            public Button ResetButton;
-            public Label LastVoteLabel;
-            public TextBox LastVoteTimeBox;
-            public Button ApplyTimeButton;
-        }
-
         public AureumHubForm(Subject subject, bool enableVoteAlertDispatch = true)
         {
             this.subject = subject;
-            this.enableVoteAlertDispatch = enableVoteAlertDispatch;
             this.catalog = AureumCatalog.Load();
-            this.activeTopsites = new List<AureumVoteSite>(this.catalog.Topsites);
             this.progress = AureumProgressStore.Load();
 
             this.FormBorderStyle = FormBorderStyle.None;
@@ -135,13 +97,8 @@ namespace _4RTools.Forms
             this.hubToolTip = FormUtils.CreateHelpToolTip();
 
             BuildSubTabBar();
-            BuildVotePanel();
             BuildCardsPanel();
             BuildMapsPanel();
-
-            this.voteTickTimer = new System.Windows.Forms.Timer { Interval = 1000 };
-            this.voteTickTimer.Tick += (s, e) => RefreshVoteCountdowns(true);
-            this.voteTickTimer.Start();
 
             this.copyFeedbackTimer = new System.Windows.Forms.Timer { Interval = 1400 };
             this.copyFeedbackTimer.Tick += OnCopyFeedbackTick;
@@ -155,7 +112,7 @@ namespace _4RTools.Forms
             PopulateCardFilters();
             PopulateMapFilters();
             ApplyLocalizedTexts();
-            SelectMainSubTab("vote");
+            SelectCollectionSubTab("cards");
             ApplyCustomThemeStyling();
         }
 
@@ -166,155 +123,28 @@ namespace _4RTools.Forms
 
         private void BuildSubTabBar()
         {
-            this.btnSubVote = new SegmentedTabButton("Hora da Votação")
-            {
-                Location = new Point(6, 4),
-                Name = "btnAureumSubVote",
-                Size = new Size(148, 25),
-                IsActive = true
-            };
-            this.btnSubVote.Click += (s, e) => SelectMainSubTab("vote");
-
-            this.btnSubCollection = new SegmentedTabButton("Coleção")
-            {
-                Location = new Point(160, 4),
-                Name = "btnAureumSubCollection",
-                Size = new Size(120, 25),
-                IsActive = false
-            };
-            this.btnSubCollection.Click += (s, e) => SelectMainSubTab("collection");
-
             this.btnSubCards = new SegmentedTabButton("Cartas (28)")
             {
-                Location = new Point(316, 4),
+                Location = new Point(6, 4),
                 Name = "btnAureumSubCards",
-                Size = new Size(128, 25),
+                Size = new Size(148, 25),
                 IsActive = true,
-                Visible = false
+                Visible = true
             };
             this.btnSubCards.Click += (s, e) => SelectCollectionSubTab("cards");
 
             this.btnSubMaps = new SegmentedTabButton("Mapas (311)")
             {
-                Location = new Point(450, 4),
+                Location = new Point(160, 4),
                 Name = "btnAureumSubMaps",
-                Size = new Size(128, 25),
+                Size = new Size(148, 25),
                 IsActive = false,
-                Visible = false
+                Visible = true
             };
             this.btnSubMaps.Click += (s, e) => SelectCollectionSubTab("maps");
 
-            this.Controls.Add(this.btnSubVote);
-            this.Controls.Add(this.btnSubCollection);
             this.Controls.Add(this.btnSubCards);
             this.Controls.Add(this.btnSubMaps);
-        }
-
-        private void BuildVotePanel()
-        {
-            this.panelVote = new Panel
-            {
-                Location = new Point(0, 33),
-                Name = "panelAureumVote",
-                Size = new Size(584, 248)
-            };
-
-            this.btnOpenVotePage = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(6, 4),
-                Name = "btnOpenVotePage",
-                Size = new Size(216, 25),
-                Text = "Abrir aureumro.com/votar",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnOpenVotePage.Click += (s, e) => OpenExternalUrl(this.catalog.VotePageUrl);
-
-            this.btnMarkAllVoted = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallBoldFont,
-                Location = new Point(228, 4),
-                Name = "btnMarkAllVoted",
-                Size = new Size(192, 25),
-                Text = "Marcar Todos (12h)",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnMarkAllVoted.Click += (s, e) => MarkAllSitesVoted();
-
-            this.btnRefreshTopsites = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(426, 4),
-                Name = "btnRefreshTopsites",
-                Size = new Size(152, 25),
-                Text = "Sincronizar",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnRefreshTopsites.Click += (s, e) => RefreshRemoteTopsitesAsync();
-
-            this.panelTopsitesList = new Panel
-            {
-                AutoScroll = true,
-                Location = new Point(6, 36),
-                Name = "panelTopsitesList",
-                Size = new Size(572, 148)
-            };
-
-            this.chkVoteReminder = new CheckBox
-            {
-                AutoSize = true,
-                Checked = this.progress.VoteReminderEnabled,
-                Cursor = Cursors.Hand,
-                Font = this.regularFont,
-                Location = new Point(8, 190),
-                Name = "chkVoteReminder",
-                Text = "Avisar quando liberar voto",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.chkVoteReminder.CheckedChanged += OnVoteReminderSettingChanged;
-
-            this.chkVoteSound = new CheckBox
-            {
-                AutoSize = true,
-                Checked = this.progress.VoteReminderSound,
-                Cursor = Cursors.Hand,
-                Font = this.regularFont,
-                Location = new Point(236, 190),
-                Name = "chkVoteSound",
-                Text = "Tocar som no lembrete",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.chkVoteSound.CheckedChanged += OnVoteReminderSettingChanged;
-
-            this.lblVoteStatusInfo = new Label
-            {
-                AutoSize = false,
-                Font = this.smallFont,
-                Location = new Point(8, 213),
-                Name = "lblVoteStatusInfo",
-                Size = new Size(568, 30),
-                Tag = ThemeManager.TAG_MUTED_TEXT,
-                UseMnemonic = false
-            };
-
-            this.panelVote.Controls.Add(this.btnOpenVotePage);
-            this.panelVote.Controls.Add(this.btnMarkAllVoted);
-            this.panelVote.Controls.Add(this.btnRefreshTopsites);
-            this.panelVote.Controls.Add(this.panelTopsitesList);
-            this.panelVote.Controls.Add(this.chkVoteReminder);
-            this.panelVote.Controls.Add(this.chkVoteSound);
-            this.panelVote.Controls.Add(this.lblVoteStatusInfo);
-            this.Controls.Add(this.panelVote);
-
-            RebuildVoteCards();
         }
 
         private void BuildCardsPanel()
@@ -690,49 +520,12 @@ namespace _4RTools.Forms
             }
         }
 
-        public void SelectMainSubTab(string subTab)
-        {
-            bool isCollection = string.Equals(subTab, "collection", StringComparison.OrdinalIgnoreCase);
-            this.activeMainSubTab = isCollection ? "collection" : "vote";
-
-            this.btnSubVote.IsActive = !isCollection;
-            this.btnSubCollection.IsActive = isCollection;
-            this.btnSubCards.Visible = isCollection;
-            this.btnSubMaps.Visible = isCollection;
-
-            this.panelVote.Visible = !isCollection;
-            this.panelCards.Visible = isCollection && this.activeCollectionSubTab == "cards";
-            this.panelMaps.Visible = isCollection && this.activeCollectionSubTab == "maps";
-
-            if (isCollection)
-            {
-                if (this.activeCollectionSubTab == "cards")
-                {
-                    RebuildCardCollectionList();
-                }
-                else
-                {
-                    RebuildMapGrid();
-                }
-            }
-            else
-            {
-                RefreshVoteCountdowns(false);
-            }
-        }
-
         public void SelectCollectionSubTab(string subTab)
         {
             bool isMaps = string.Equals(subTab, "maps", StringComparison.OrdinalIgnoreCase);
             this.activeCollectionSubTab = isMaps ? "maps" : "cards";
             this.btnSubCards.IsActive = !isMaps;
             this.btnSubMaps.IsActive = isMaps;
-
-            if (this.activeMainSubTab != "collection")
-            {
-                SelectMainSubTab("collection");
-                return;
-            }
 
             this.panelCards.Visible = !isMaps;
             this.panelMaps.Visible = isMaps;
@@ -794,336 +587,6 @@ namespace _4RTools.Forms
             {
                 this.txtMapSearch.Text = query ?? string.Empty;
             }
-        }
-
-        private void RebuildVoteCards()
-        {
-            this.panelTopsitesList.SuspendLayout();
-            try
-            {
-                this.panelTopsitesList.Controls.Clear();
-                this.voteCardControls.Clear();
-
-                int y = 2;
-                int cardWidth = this.activeTopsites.Count > 2 ? 550 : 566;
-
-                for (int i = 0; i < this.activeTopsites.Count; i++)
-                {
-                    AureumVoteSite site = this.activeTopsites[i];
-
-                    Panel card = new Panel
-                    {
-                        BorderStyle = BorderStyle.FixedSingle,
-                        Location = new Point(2, y),
-                        Name = "cardVoteSite_" + site.Code,
-                        Size = new Size(cardWidth, 64),
-                        Tag = ThemeManager.PRESERVE_COLORS_TAG
-                    };
-
-                    StatusDot dot = new StatusDot
-                    {
-                        Location = new Point(11, 14),
-                        Name = "dotVote_" + site.Code
-                    };
-
-                    Label lblTitle = new Label
-                    {
-                        AutoSize = false,
-                        Font = this.boldFont,
-                        Location = new Point(26, 8),
-                        Size = new Size(204, 18),
-                        Text = site.Name,
-                        UseMnemonic = false
-                    };
-
-                    Label lblSub = new Label
-                    {
-                        AutoEllipsis = true,
-                        AutoSize = false,
-                        Font = this.smallFont,
-                        Location = new Point(26, 30),
-                        Size = new Size(208, 28),
-                        Text = LocalizationManager.T("aureum.vote_site_meta", site.Points, site.CooldownHours),
-                        UseMnemonic = false
-                    };
-
-                    Label lblCountdown = new Label
-                    {
-                        AutoSize = false,
-                        Font = this.boldFont,
-                        Location = new Point(236, 18),
-                        Size = new Size(118, 26),
-                        TextAlign = ContentAlignment.MiddleCenter,
-                        UseMnemonic = false,
-                        Tag = ThemeManager.PRESERVE_COLORS_TAG
-                    };
-
-                    AureumVoteSite capturedSite = site;
-                    Button btnVote = new Button
-                    {
-                        Cursor = Cursors.Hand,
-                        Font = this.smallBoldFont,
-                        Location = new Point(cardWidth - 196, 6),
-                        Name = "btnVoteSite_" + site.Code,
-                        Size = new Size(124, 24),
-                        Text = LocalizationManager.T("aureum.vote_now", site.CooldownHours),
-                        UseMnemonic = false,
-                        UseVisualStyleBackColor = true
-                    };
-                    btnVote.Click += (s, e) => OnVoteSiteClicked(capturedSite);
-
-                    Button btnReset = new Button
-                    {
-                        Cursor = Cursors.Hand,
-                        Font = this.smallFont,
-                        Location = new Point(cardWidth - 66, 6),
-                        Name = "btnResetVote_" + site.Code,
-                        Size = new Size(58, 24),
-                        Text = LocalizationManager.T("aureum.vote_reset"),
-                        UseMnemonic = false,
-                        UseVisualStyleBackColor = true
-                    };
-                    btnReset.Click += (s, e) =>
-                    {
-                        AureumProgressStore.ResetVote(this.progress, capturedSite.Code);
-                        RefreshVoteCountdowns(false);
-                    };
-
-                    Label lblLastVote = new Label
-                    {
-                        AutoSize = false,
-                        Font = this.smallFont,
-                        Location = new Point(cardWidth - 196, 37),
-                        Size = new Size(80, 18),
-                        Text = LocalizationManager.T("aureum.vote_last_time"),
-                        TextAlign = ContentAlignment.MiddleRight,
-                        UseMnemonic = false
-                    };
-
-                    DateTime? savedLocal = AureumProgressStore.GetLastVoteLocalTime(this.progress, site.Code);
-                    TextBox txtLastVote = new TextBox
-                    {
-                        BorderStyle = BorderStyle.FixedSingle,
-                        Font = this.smallFont,
-                        Location = new Point(cardWidth - 112, 35),
-                        MaxLength = 5,
-                        Name = "txtLastVote_" + site.Code,
-                        Size = new Size(46, 20),
-                        Text = savedLocal.HasValue ? savedLocal.Value.ToString("HH:mm") : string.Empty,
-                        TextAlign = HorizontalAlignment.Center,
-                        Tag = ThemeManager.PRESERVE_COLORS_TAG
-                    };
-                    this.hubToolTip.SetToolTip(txtLastVote, LocalizationManager.T("aureum.vote_last_time_tip"));
-
-                    Button btnApplyTime = new Button
-                    {
-                        Cursor = Cursors.Hand,
-                        Font = this.smallFont,
-                        Location = new Point(cardWidth - 62, 34),
-                        Name = "btnApplyVoteTime_" + site.Code,
-                        Size = new Size(54, 22),
-                        Text = LocalizationManager.T("aureum.vote_apply_time"),
-                        UseMnemonic = false,
-                        UseVisualStyleBackColor = true
-                    };
-                    this.hubToolTip.SetToolTip(btnApplyTime, LocalizationManager.T("aureum.vote_last_time_tip"));
-
-                    VoteSiteCardControls cardRef = new VoteSiteCardControls
-                    {
-                        Site = site,
-                        CardPanel = card,
-                        Dot = dot,
-                        TitleLabel = lblTitle,
-                        SubLabel = lblSub,
-                        CountdownLabel = lblCountdown,
-                        VoteButton = btnVote,
-                        ResetButton = btnReset,
-                        LastVoteLabel = lblLastVote,
-                        LastVoteTimeBox = txtLastVote,
-                        ApplyTimeButton = btnApplyTime
-                    };
-
-                    btnApplyTime.Click += (s, e) => ApplyManualLastVoteTime(cardRef);
-                    txtLastVote.KeyDown += (s, e) =>
-                    {
-                        if (e.KeyCode == Keys.Enter)
-                        {
-                            e.SuppressKeyPress = true;
-                            ApplyManualLastVoteTime(cardRef);
-                        }
-                    };
-
-                    card.Controls.Add(dot);
-                    card.Controls.Add(lblTitle);
-                    card.Controls.Add(lblSub);
-                    card.Controls.Add(lblCountdown);
-                    card.Controls.Add(btnVote);
-                    card.Controls.Add(btnReset);
-                    card.Controls.Add(lblLastVote);
-                    card.Controls.Add(txtLastVote);
-                    card.Controls.Add(btnApplyTime);
-                    this.panelTopsitesList.Controls.Add(card);
-
-                    this.voteCardControls.Add(cardRef);
-
-                    y += 70;
-                }
-            }
-            finally
-            {
-                this.panelTopsitesList.ResumeLayout(true);
-            }
-
-            ApplyVoteCardsTheme();
-            RefreshVoteCountdowns(false);
-        }
-
-        private void ApplyManualLastVoteTime(VoteSiteCardControls card)
-        {
-            if (card == null || card.Site == null || card.LastVoteTimeBox == null) return;
-
-            DateTime resolvedUtc;
-            if (!AureumProgressStore.TryParseLastVoteLocalTime(card.LastVoteTimeBox.Text, DateTime.Now, out resolvedUtc))
-            {
-                MessageBox.Show(
-                    LocalizationManager.T("aureum.vote_invalid_time"),
-                    LocalizationManager.T("title.warning"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                card.LastVoteTimeBox.Focus();
-                card.LastVoteTimeBox.SelectAll();
-                return;
-            }
-
-            AureumProgressStore.RecordVote(this.progress, card.Site.Code, resolvedUtc);
-            card.LastVoteTimeBox.Text = resolvedUtc.ToLocalTime().ToString("HH:mm");
-            RefreshVoteCountdowns(false);
-        }
-
-        private void OnVoteSiteClicked(AureumVoteSite site)
-        {
-            string url = !string.IsNullOrWhiteSpace(site.VoteUrl) ? site.VoteUrl : this.catalog.VotePageUrl;
-            OpenExternalUrl(url);
-            AureumProgressStore.RecordVote(this.progress, site.Code, DateTime.UtcNow);
-            RefreshVoteCountdowns(false);
-        }
-
-        private void MarkAllSitesVoted()
-        {
-            DateTime now = DateTime.UtcNow;
-            foreach (AureumVoteSite site in this.activeTopsites)
-            {
-                AureumProgressStore.RecordVote(this.progress, site.Code, now);
-            }
-            RefreshVoteCountdowns(false);
-        }
-
-        private void OnVoteReminderSettingChanged(object sender, EventArgs e)
-        {
-            if (this.isPopulatingUi) return;
-            this.progress.VoteReminderEnabled = this.chkVoteReminder.Checked;
-            this.progress.VoteReminderSound = this.chkVoteSound.Checked;
-            AureumProgressStore.Save(this.progress);
-        }
-
-        private void RefreshVoteCountdowns(bool checkAlerts)
-        {
-            if (this.IsDisposed) return;
-
-            DateTime now = DateTime.UtcNow;
-            bool dark = ThemeManager.IsDarkMode;
-            Color readyColor = dark ? Color.FromArgb(88, 224, 134) : Color.FromArgb(22, 138, 66);
-            Color waitColor = dark ? Color.FromArgb(245, 190, 74) : Color.FromArgb(182, 108, 12);
-
-            for (int i = 0; i < this.voteCardControls.Count; i++)
-            {
-                VoteSiteCardControls ctrl = this.voteCardControls[i];
-                TimeSpan rem = AureumProgressStore.GetRemainingVoteCooldown(this.progress, ctrl.Site, now);
-                DateTime? lastLocal = AureumProgressStore.GetLastVoteLocalTime(this.progress, ctrl.Site.Code);
-
-                if (ctrl.LastVoteTimeBox != null && !ctrl.LastVoteTimeBox.Focused)
-                {
-                    string expectedText = lastLocal.HasValue ? lastLocal.Value.ToString("HH:mm") : string.Empty;
-                    if (!string.Equals(ctrl.LastVoteTimeBox.Text, expectedText, StringComparison.Ordinal))
-                    {
-                        ctrl.LastVoteTimeBox.Text = expectedText;
-                    }
-                }
-
-                if (rem <= TimeSpan.Zero)
-                {
-                    ctrl.Dot.CustomColor = readyColor;
-                    ctrl.CountdownLabel.Text = LocalizationManager.T("aureum.vote_ready");
-                    ctrl.CountdownLabel.ForeColor = readyColor;
-                    ctrl.SubLabel.Text = LocalizationManager.T("aureum.vote_site_meta", ctrl.Site.Points, ctrl.Site.CooldownHours);
-                }
-                else
-                {
-                    ctrl.Dot.CustomColor = waitColor;
-                    int totalHours = (int)rem.TotalHours;
-                    ctrl.CountdownLabel.Text = string.Format("{0:00}h {1:00}m {2:00}s", totalHours, rem.Minutes, rem.Seconds);
-                    ctrl.CountdownLabel.ForeColor = waitColor;
-                    if (lastLocal.HasValue)
-                    {
-                        int cdHours = ctrl.Site.CooldownHours > 0 ? ctrl.Site.CooldownHours : 12;
-                        DateTime nextLocal = lastLocal.Value.AddHours(cdHours);
-                        ctrl.SubLabel.Text = LocalizationManager.T(
-                            "aureum.vote_site_schedule",
-                            lastLocal.Value.ToString("HH:mm"),
-                            nextLocal.ToString("HH:mm"));
-                    }
-                }
-            }
-
-            if (checkAlerts && this.enableVoteAlertDispatch && this.progress.VoteReminderEnabled)
-            {
-                List<AureumVoteSite> newlyReady = AureumProgressStore.CheckNewlyReadyVoteSites(this.progress, this.activeTopsites, now);
-                if (newlyReady.Count > 0)
-                {
-                    if (this.progress.VoteReminderSound)
-                    {
-                        try { SystemSounds.Exclamation.Play(); } catch { }
-                    }
-
-                    string names = string.Join(", ", newlyReady.Select(s => s.Name));
-                    string alertMsg = LocalizationManager.T("aureum.vote_alert_body", names);
-                    Action<string> notify = this.VoteNotificationRequested;
-                    if (notify != null)
-                    {
-                        notify(alertMsg);
-                    }
-                }
-            }
-        }
-
-        private void RefreshRemoteTopsitesAsync()
-        {
-            if (this.isRefreshingRemoteTopsites) return;
-            this.isRefreshingRemoteTopsites = true;
-            this.btnRefreshTopsites.Enabled = false;
-
-            ThreadPool.QueueUserWorkItem(_ =>
-            {
-                List<AureumVoteSite> fetched = AureumCatalog.TryFetchRemoteTopsites(this.catalog.TopsitesApiUrl, this.catalog.VotePageUrl);
-                if (this.IsDisposed || !this.IsHandleCreated)
-                {
-                    this.isRefreshingRemoteTopsites = false;
-                    return;
-                }
-
-                this.BeginInvoke((MethodInvoker)delegate
-                {
-                    this.isRefreshingRemoteTopsites = false;
-                    if (this.IsDisposed) return;
-
-                    this.btnRefreshTopsites.Enabled = true;
-                    if (fetched != null && fetched.Count > 0)
-                    {
-                        this.activeTopsites = fetched;
-                        RebuildVoteCards();
-                    }
-                });
-            });
         }
 
         private void PopulateCardFilters()
@@ -1685,10 +1148,6 @@ namespace _4RTools.Forms
                 return false;
             }
 
-            if (!string.Equals(this.activeMainSubTab, "collection", StringComparison.OrdinalIgnoreCase))
-            {
-                SelectMainSubTab("collection");
-            }
             if (!string.Equals(this.activeCollectionSubTab, "maps", StringComparison.OrdinalIgnoreCase))
             {
                 SelectCollectionSubTab("maps");
@@ -1946,19 +1405,6 @@ namespace _4RTools.Forms
             this.copyFeedbackOriginalText = null;
         }
 
-        private static void OpenExternalUrl(string url)
-        {
-            if (string.IsNullOrWhiteSpace(url)) return;
-            try
-            {
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn("AureumHubForm", "Failed to open URL: " + url, ex);
-            }
-        }
-
         private static string NormalizeSearch(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
@@ -1982,28 +1428,14 @@ namespace _4RTools.Forms
             {
                 if (this.IsDisposed) return;
                 this.progress = AureumProgressStore.Load();
-                this.isPopulatingUi = true;
-                try
-                {
-                    if (this.chkVoteReminder != null) this.chkVoteReminder.Checked = this.progress.VoteReminderEnabled;
-                    if (this.chkVoteSound != null) this.chkVoteSound.Checked = this.progress.VoteReminderSound;
-                }
-                finally
-                {
-                    this.isPopulatingUi = false;
-                }
 
-                RefreshVoteCountdowns(false);
-                if (this.activeMainSubTab == "collection")
+                if (this.activeCollectionSubTab == "cards")
                 {
-                    if (this.activeCollectionSubTab == "cards")
-                    {
-                        RebuildCardCollectionList();
-                    }
-                    else
-                    {
-                        RebuildMapGrid();
-                    }
+                    RebuildCardCollectionList();
+                }
+                else
+                {
+                    RebuildMapGrid();
                 }
             };
 
@@ -2020,7 +1452,6 @@ namespace _4RTools.Forms
         public void ApplyCustomThemeStyling()
         {
             bool dark = ThemeManager.IsDarkMode;
-            ApplyVoteCardsTheme();
 
             if (this.dgvMaps != null)
             {
@@ -2053,70 +1484,16 @@ namespace _4RTools.Forms
                 this.txtMapSelectedItems.ForeColor = dark ? Color.FromArgb(236, 224, 192) : Color.FromArgb(52, 38, 16);
             }
 
-            if (this.activeMainSubTab == "collection" && this.activeCollectionSubTab == "cards")
+            if (this.activeCollectionSubTab == "cards")
             {
                 RebuildCardCollectionList();
             }
         }
 
-        private void ApplyVoteCardsTheme()
-        {
-            bool dark = ThemeManager.IsDarkMode;
-            Color cardBg = dark ? Color.FromArgb(30, 21, 7) : Color.FromArgb(255, 252, 243);
-            Color titleColor = dark ? Color.FromArgb(250, 240, 212) : Color.FromArgb(46, 33, 12);
-            Color subColor = dark ? Color.FromArgb(182, 165, 128) : Color.FromArgb(115, 96, 68);
-            Color btnBg = dark ? Color.FromArgb(52, 38, 14) : Color.FromArgb(248, 240, 218);
-            Color btnBorder = dark ? Color.FromArgb(112, 84, 28) : Color.FromArgb(196, 172, 124);
-            Color inputBg = dark ? Color.FromArgb(20, 14, 4) : Color.White;
-
-            foreach (VoteSiteCardControls ctrl in this.voteCardControls)
-            {
-                ctrl.CardPanel.BackColor = cardBg;
-                ctrl.TitleLabel.ForeColor = titleColor;
-                ctrl.SubLabel.ForeColor = subColor;
-
-                ctrl.VoteButton.FlatStyle = FlatStyle.Flat;
-                ctrl.VoteButton.BackColor = btnBg;
-                ctrl.VoteButton.ForeColor = titleColor;
-                ctrl.VoteButton.FlatAppearance.BorderColor = btnBorder;
-
-                ctrl.ResetButton.FlatStyle = FlatStyle.Flat;
-                ctrl.ResetButton.BackColor = btnBg;
-                ctrl.ResetButton.ForeColor = subColor;
-                ctrl.ResetButton.FlatAppearance.BorderColor = btnBorder;
-
-                if (ctrl.LastVoteLabel != null)
-                {
-                    ctrl.LastVoteLabel.ForeColor = subColor;
-                }
-                if (ctrl.LastVoteTimeBox != null)
-                {
-                    ctrl.LastVoteTimeBox.BackColor = inputBg;
-                    ctrl.LastVoteTimeBox.ForeColor = titleColor;
-                }
-                if (ctrl.ApplyTimeButton != null)
-                {
-                    ctrl.ApplyTimeButton.FlatStyle = FlatStyle.Flat;
-                    ctrl.ApplyTimeButton.BackColor = btnBg;
-                    ctrl.ApplyTimeButton.ForeColor = titleColor;
-                    ctrl.ApplyTimeButton.FlatAppearance.BorderColor = btnBorder;
-                }
-            }
-        }
-
         public void ApplyLocalizedTexts()
         {
-            this.btnSubVote.Text = LocalizationManager.T("aureum.sub_vote");
-            this.btnSubCollection.Text = LocalizationManager.T("aureum.sub_collection");
             this.btnSubCards.Text = LocalizationManager.T("aureum.sub_cards", this.catalog.CardCollections.Count);
             this.btnSubMaps.Text = LocalizationManager.T("aureum.sub_maps", this.catalog.MapCollections.Count);
-
-            this.btnOpenVotePage.Text = LocalizationManager.T("aureum.open_vote_page");
-            this.btnMarkAllVoted.Text = LocalizationManager.T("aureum.mark_all_voted");
-            this.btnRefreshTopsites.Text = LocalizationManager.T("aureum.sync_topsites");
-            this.chkVoteReminder.Text = LocalizationManager.T("aureum.vote_reminder");
-            this.chkVoteSound.Text = LocalizationManager.T("aureum.vote_sound");
-            this.lblVoteStatusInfo.Text = LocalizationManager.T("aureum.vote_info");
 
             this.btnCopyCardNpc.Text = LocalizationManager.T("aureum.copy_card_npc");
             this.chkHideCollectedCards.Text = LocalizationManager.T("aureum.hide_collected");
@@ -2136,15 +1513,8 @@ namespace _4RTools.Forms
                 this.dgvMaps.Columns["colBonus"].HeaderText = LocalizationManager.T("aureum.col_bonus");
             }
 
-            this.hubToolTip.SetToolTip(this.btnSubVote, LocalizationManager.T("tooltip.aureum_sub_vote"));
-            this.hubToolTip.SetToolTip(this.btnSubCollection, LocalizationManager.T("tooltip.aureum_sub_collection"));
             this.hubToolTip.SetToolTip(this.btnSubCards, LocalizationManager.T("tooltip.aureum_sub_cards"));
             this.hubToolTip.SetToolTip(this.btnSubMaps, LocalizationManager.T("tooltip.aureum_sub_maps"));
-            this.hubToolTip.SetToolTip(this.btnOpenVotePage, LocalizationManager.T("tooltip.aureum_open_vote"));
-            this.hubToolTip.SetToolTip(this.btnMarkAllVoted, LocalizationManager.T("tooltip.aureum_mark_all_voted"));
-            this.hubToolTip.SetToolTip(this.btnRefreshTopsites, LocalizationManager.T("tooltip.aureum_sync_topsites"));
-            this.hubToolTip.SetToolTip(this.chkVoteReminder, LocalizationManager.T("tooltip.aureum_vote_reminder"));
-            this.hubToolTip.SetToolTip(this.chkVoteSound, LocalizationManager.T("tooltip.aureum_vote_sound"));
             this.hubToolTip.SetToolTip(this.cbCardCategory, LocalizationManager.T("tooltip.aureum_card_cat"));
             this.hubToolTip.SetToolTip(this.cbCardStatus, LocalizationManager.T("tooltip.aureum_card_status"));
             this.hubToolTip.SetToolTip(this.txtCardSearch, LocalizationManager.T("aureum.cards_search_tip"));
@@ -2162,7 +1532,6 @@ namespace _4RTools.Forms
 
             PopulateCardFilters();
             PopulateMapFilters();
-            RebuildVoteCards();
             RebuildCardCollectionList();
             RebuildMapGrid();
         }
@@ -2189,12 +1558,6 @@ namespace _4RTools.Forms
             if (disposing)
             {
                 AureumProgressStore.ProgressChanged -= OnExternalProgressChanged;
-                if (this.voteTickTimer != null)
-                {
-                    this.voteTickTimer.Stop();
-                    this.voteTickTimer.Dispose();
-                    this.voteTickTimer = null;
-                }
                 if (this.copyFeedbackTimer != null)
                 {
                     this.copyFeedbackTimer.Stop();
