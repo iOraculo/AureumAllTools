@@ -399,6 +399,6 @@ FodyWeavers.xsd
 
 # Local runtime & assistant files
 .antigravityignore
-AureumVoter/
+/AureumVoter/
 aureum_ai_settings.json
 AureumAI_Profiles.json

@@ -1,0 +1,31 @@
+{
+    "url_base": "https://aureumro.com",
+    "prefixo_usuario": "meuusuario",
+    "total_numericas": 3,
+    "senha_padrao": "SUA_SENHA_AQUI",
+    "contas_extras": [
+        "outra_conta",
+        {
+            "usuario": "conta_com_senha_diferente",
+            "senha": "SENHA_ESPECIFICA"
+        }
+    ],
+    "contas_pausadas": [],
+    "cooldown_votos_horas": 11,
+    "votos_esperados": 2,
+    "max_tentativas": 2,
+    "paralelo": 1,
+    "headless": false,
+    "otimizar_headless": true,
+    "navegador": "auto",
+    "timeout_ms": 15000,
+    "timeout_confirmacao_voto_s": 60,
+    "espera_confirmacao_voto_s": 4,
+    "espera_max_cooldown_curto_s": 180,
+    "intervalo_entre_contas_s": 8,
+    "espera_rate_limit_s": 65,
+    "timezone": "America/Sao_Paulo",
+    "retencao_dias": 14,
+    "webhook_discord": "",
+    "notificar_apenas_erros": false
+}
