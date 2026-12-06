@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -9,6 +12,7 @@ using System.Windows.Forms;
 using _4RTools.Forms;
 using _4RTools.Model;
 using _4RTools.Model.AureumAI;
+using _4RTools.Model.AureumFarm;
 using _4RTools.Model.AureumVoter;
 using _4RTools.Utils;
 using Xunit;
@@ -22,6 +26,7 @@ namespace _4RTools.Tests
         private readonly string originalProfileFolder;
         private readonly string originalSettingsFile;
         private readonly string originalAureumProgressFile;
+        private readonly string originalFarmDataDir;
         private readonly bool originalDarkMode;
         private readonly string originalLanguage;
 
@@ -33,12 +38,14 @@ namespace _4RTools.Tests
             this.originalProfileFolder = AppConfig.ProfileFolder;
             this.originalSettingsFile = AppSettings.SettingsFilePath;
             this.originalAureumProgressFile = AureumProgressStore.ProgressFilePath;
+            this.originalFarmDataDir = FarmStore.DataDirectory;
             this.originalDarkMode = ThemeManager.IsDarkMode;
             this.originalLanguage = LocalizationManager.CurrentLanguage;
 
             AppConfig.ProfileFolder = Path.Combine(this.tempDir, "Profile") + Path.DirectorySeparatorChar;
             AppSettings.SettingsFilePath = Path.Combine(this.tempDir, "settings.json");
             AureumProgressStore.ProgressFilePath = Path.Combine(this.tempDir, "aureum_progress.json");
+            FarmStore.DataDirectory = Path.Combine(this.tempDir, "AureumFarm");
             LocalizationManager.SetLanguage(LocalizationManager.LANG_PT_BR);
         }
 
@@ -49,6 +56,7 @@ namespace _4RTools.Tests
             AppConfig.ProfileFolder = this.originalProfileFolder;
             AppSettings.SettingsFilePath = this.originalSettingsFile;
             AureumProgressStore.ProgressFilePath = this.originalAureumProgressFile;
+            FarmStore.DataDirectory = this.originalFarmDataDir;
 
             try
             {
@@ -288,9 +296,19 @@ namespace _4RTools.Tests
             Subject subject = new Subject();
             using (AureumAiForm aiForm = new AureumAiForm(subject))
             using (AureumVoterForm voterForm = new AureumVoterForm(subject))
+            using (AureumFarmForm farmForm = new AureumFarmForm(subject))
             {
                 aiForm.ApplyCustomThemeStyling();
                 voterForm.ApplyCustomThemeStyling();
+                farmForm.ApplyCustomThemeStyling();
+
+                Assert.Equal("monitor", farmForm.ActiveSubTab);
+                Assert.Single(farmForm.Controls.Find("btnFarmSelectRegion", true));
+                Assert.Single(farmForm.Controls.Find("btnFarmToggleHud", true));
+                farmForm.SelectSubTab("history");
+                Assert.Equal("history", farmForm.ActiveSubTab);
+                farmForm.SelectSubTab("monitor");
+                Assert.Equal("monitor", farmForm.ActiveSubTab);
 
                 Assert.Empty(voterForm.Controls.Find("btnVoterSubAuto", true));
                 Assert.Empty(voterForm.Controls.Find("btnVoterSubManual", true));
@@ -327,6 +345,7 @@ namespace _4RTools.Tests
                 Assert.Contains("AureumRO", aiForm.Controls.Find("lblAureumAiRoFolder", true)[0].Text);
                 Assert.Contains("Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
                 Assert.Contains("Sync Site", voterForm.Controls.Find("btnVoterSyncSite", true)[0].Text);
+                Assert.Contains("Select Area", farmForm.Controls.Find("btnFarmSelectRegion", true)[0].Text);
             }
 
             using (MultiAccountShellForm shell = new MultiAccountShellForm())
@@ -335,6 +354,8 @@ namespace _4RTools.Tests
                 Assert.NotNull(c);
                 Assert.Single(c.Controls.Find("nav_aureum", true));
                 Assert.Equal("AureumCollection", c.Controls.Find("nav_aureum", true)[0].Text);
+                Assert.Single(c.Controls.Find("nav_aureum_farm", true));
+                Assert.Equal("AureumFarm", c.Controls.Find("nav_aureum_farm", true)[0].Text);
                 Assert.Single(c.Controls.Find("nav_aureum_ai", true));
                 Assert.Single(c.Controls.Find("nav_aureum_voter", true));
             }
@@ -414,6 +435,99 @@ namespace _4RTools.Tests
 
             Dictionary<string, object> rawAfter = VoterConfig.LoadRawConfig(cfgPath);
             Assert.DoesNotContain("accTest", VoterConfig.GetPausedSet(rawAfter));
+        }
+
+        [Fact]
+        public void FarmDigitOcr_RecognizesLightDarkAndColonPrefixedZenyNumbers()
+        {
+            Assert.True(FarmDigitOcr.TryParseZenyText("Zeny: 1,234,567", out long p1));
+            Assert.Equal(1234567L, p1);
+            Assert.True(FarmDigitOcr.TryParseZenyText("2.5m", out long p2));
+            Assert.Equal(2500000L, p2);
+            Assert.True(FarmDigitOcr.TryParseZenyText("350k", out long p3));
+            Assert.Equal(350000L, p3);
+
+            var cases = new[]
+            {
+                new { Text = "1,234,567", Expected = 1234567L, Bg = Color.White, Fg = Color.Black },
+                new { Text = "850,420", Expected = 850420L, Bg = Color.FromArgb(18, 18, 22), Fg = Color.FromArgb(245, 220, 90) },
+                new { Text = "Zeny : 90,005", Expected = 90005L, Bg = Color.FromArgb(245, 240, 225), Fg = Color.Black }
+            };
+
+            foreach (var tc in cases)
+            {
+                using (Bitmap bmp = new Bitmap(160, 26, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(bmp))
+                    using (Font f = new Font("Tahoma", 11F, FontStyle.Regular, GraphicsUnit.Point))
+                    using (Brush br = new SolidBrush(tc.Fg))
+                    {
+                        g.Clear(tc.Bg);
+                        g.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
+                        g.DrawString(tc.Text, f, br, new PointF(4F, 4F));
+                    }
+
+                    using (FarmOcrResult res = FarmDigitOcr.RecognizeZeny(bmp, new FarmOcrOptions { AutoThreshold = true }))
+                    {
+                        Assert.True(res.Success, "Failed OCR on '" + tc.Text + "' -> raw='" + res.RawDigits + "'");
+                        Assert.Equal(tc.Expected, res.ParsedZeny);
+                        Assert.NotNull(res.PreviewBitmap);
+                    }
+                }
+            }
+        }
+
+        [Fact]
+        public void FarmSessionTrackerAndStore_ComputeRatesFilterGlitchesAndPersistSessions()
+        {
+            DateTime t0 = new DateTime(2026, 12, 6, 12, 0, 0, DateTimeKind.Utc);
+            FarmSessionTracker tracker = new FarmSessionTracker();
+            tracker.Start(t0);
+
+            bool glitch;
+            Assert.True(tracker.FeedReading(1000000L, 0.95, t0, out glitch));
+            Assert.False(glitch);
+
+            // Normal farm gain after 30 minutes: +1,500,000 z => 3,000,000 z/h
+            DateTime t30 = t0.AddMinutes(30);
+            Assert.True(tracker.FeedReading(2500000L, 0.92, t30, out glitch));
+            Assert.False(glitch);
+            Assert.Equal(1500000L, tracker.ZenyGained);
+            Assert.InRange(tracker.GetZenyPerHour(t30), 2999000, 3001000);
+
+            // Single-frame OCR spike (+80M jump) is rejected by anti-glitch filter
+            Assert.False(tracker.FeedReading(85000000L, 0.72, t30.AddSeconds(2), out glitch));
+            Assert.True(glitch);
+            Assert.Equal(2500000L, tracker.CurrentZeny);
+
+            // Second consecutive identical reading confirms genuine windfall
+            Assert.True(tracker.FeedReading(85000000L, 0.72, t30.AddSeconds(4), out glitch));
+            Assert.False(glitch);
+            Assert.Equal(85000000L, tracker.CurrentZeny);
+
+            // Extra loot + town auto-pause
+            tracker.AddExtraLoot(500000L);
+            tracker.SetTownAutoPause(true, t30);
+            Assert.True(tracker.IsEffectivelyPaused);
+            Assert.Equal(TimeSpan.FromMinutes(30), tracker.GetElapsed(t30.AddMinutes(15)));
+
+            tracker.SetTownAutoPause(false, t30.AddMinutes(15));
+            FarmSessionRecord rec = tracker.BuildSessionRecord("OraculoSniper", "geffen_dun01", t30.AddMinutes(15));
+            FarmStore.AddSession(rec);
+
+            List<FarmSessionRecord> loaded = FarmStore.LoadSessions();
+            Assert.Single(loaded);
+            Assert.Equal("OraculoSniper", loaded[0].CharacterName);
+            Assert.Equal("geffen_dun01", loaded[0].MapName);
+            Assert.Equal(500000L, loaded[0].ExtraLootZeny);
+
+            string csvPath = Path.Combine(this.tempDir, "farm_export.csv");
+            FarmStore.ExportSessionsCsv(csvPath, loaded);
+            string csv = File.ReadAllText(csvPath, Encoding.UTF8);
+            Assert.Contains("OraculoSniper;geffen_dun01;", csv);
+
+            Assert.True(FarmStore.DeleteSession(rec.Id));
+            Assert.Empty(FarmStore.LoadSessions());
         }
     }
 }

@@ -968,8 +968,8 @@ namespace _4RTools.Tests
             Subject subject = new Subject();
             using (GuideForm guide = new GuideForm(subject))
             {
-                Assert.Equal(14, guide.TotalSectionCount);
-                Assert.Equal(14, guide.VisibleSectionCount);
+                Assert.Equal(15, guide.TotalSectionCount);
+                Assert.Equal(15, guide.VisibleSectionCount);
 
                 // Accent-insensitive Portuguese search for ATK x DEF / Macros
                 guide.ApplySearchFilter("musicas");
@@ -992,9 +992,9 @@ namespace _4RTools.Tests
                 guide.ApplySearchFilter("zzzz_nao_existe_12345");
                 Assert.Equal(0, guide.VisibleSectionCount);
 
-                // Clearing filter restores all 14 cards
+                // Clearing filter restores all 15 cards
                 guide.ApplySearchFilter(string.Empty);
-                Assert.Equal(14, guide.VisibleSectionCount);
+                Assert.Equal(15, guide.VisibleSectionCount);
 
                 // Live language switch updates titles to English
                 LocalizationManager.SetLanguage(LocalizationManager.LANG_EN_US);

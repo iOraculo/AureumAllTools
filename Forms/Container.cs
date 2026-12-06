@@ -31,6 +31,7 @@ namespace _4RTools.Forms
         private ToolTip headerToolTip;
         private ProfileForm profileForm;
         private AureumHubForm aureumHubForm;
+        private AureumFarmForm aureumFarmForm;
         private AureumAiForm aureumAiForm;
         private AureumVoterForm aureumVoterForm;
         private Func<HashSet<string>> assignedProcessProvider;
@@ -140,6 +141,7 @@ namespace _4RTools.Forms
                 SetMountWindow();
                 SetUtilitiesWindow();
                 SetAureumHubWindow();
+                SetAureumFarmWindow();
                 SetAureumAiWindow();
                 SetAureumVoterWindow();
                 SetProfileWindow();
@@ -175,6 +177,10 @@ namespace _4RTools.Forms
                     if (this.aureumHubForm != null && !this.aureumHubForm.IsDisposed)
                     {
                         this.aureumHubForm.ApplyCustomThemeStyling();
+                    }
+                    if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                    {
+                        this.aureumFarmForm.ApplyCustomThemeStyling();
                     }
                     if (this.aureumAiForm != null && !this.aureumAiForm.IsDisposed)
                     {
@@ -456,14 +462,14 @@ namespace _4RTools.Forms
                 {
                     AutoSize = true,
                     Font = sidebarGroupFont,
-                    Location = new Point(14, 8),
+                    Location = new Point(14, 6),
                     Name = "lblGroupCombat",
                     Text = "COMBAT & AUTOMATION",
                     Tag = ThemeManager.TAG_MUTED_TEXT
                 };
                 this.panelSidebar.Controls.Add(lblGroupCombat);
 
-                int y = 26;
+                int y = 22;
                 AddSidebarButton("spammer", "Skill Spammer", SidebarIconKind.Spammer, ref y);
                 AddSidebarButton("debuff", "Anti-Debuffs", SidebarIconKind.Debuffs, ref y);
                 AddSidebarButton("buff_skills", "Auto-skill", SidebarIconKind.BuffSkills, ref y);
@@ -473,21 +479,22 @@ namespace _4RTools.Forms
                 AddSidebarButton("mount", "Mount", SidebarIconKind.Mount, ref y);
                 AddSidebarButton("utilities", "Utilities", SidebarIconKind.Utilities, ref y);
 
-                this.panelSidebar.Controls.Add(CreateDivider(new Point(14, 278), new Size(180, 1)));
+                this.panelSidebar.Controls.Add(CreateDivider(new Point(14, 250), new Size(180, 1)));
 
                 Label lblGroupManagement = new Label
                 {
                     AutoSize = true,
                     Font = sidebarGroupFont,
-                    Location = new Point(14, 285),
+                    Location = new Point(14, 256),
                     Name = "lblGroupManagement",
                     Text = "MANAGEMENT",
                     Tag = ThemeManager.TAG_MUTED_TEXT
                 };
                 this.panelSidebar.Controls.Add(lblGroupManagement);
 
-                y = 304;
+                y = 272;
                 AddSidebarButton("aureum", "AureumCollection", SidebarIconKind.AureumHub, ref y);
+                AddSidebarButton("aureum_farm", "AureumFarm", SidebarIconKind.AureumFarm, ref y);
                 AddSidebarButton("aureum_ai", "AureumAI", SidebarIconKind.AureumAI, ref y);
                 AddSidebarButton("aureum_voter", "Auto-Voter", SidebarIconKind.AureumVoter, ref y);
                 AddSidebarButton("profiles", "Profiles", SidebarIconKind.Profiles, ref y);
@@ -786,7 +793,7 @@ namespace _4RTools.Forms
 
             this.navButtons[sectionKey] = btn;
             this.panelSidebar.Controls.Add(btn);
-            y += 31;
+            y += 28;
         }
 
         private void SelectSection(string sectionKey)
@@ -941,6 +948,10 @@ namespace _4RTools.Forms
                 {
                     this.aureumHubForm.ApplyCustomThemeStyling();
                 }
+                if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                {
+                    this.aureumFarmForm.ApplyCustomThemeStyling();
+                }
                 if (this.aureumAiForm != null && !this.aureumAiForm.IsDisposed)
                 {
                     this.aureumAiForm.ApplyCustomThemeStyling();
@@ -1091,6 +1102,10 @@ namespace _4RTools.Forms
             if (this.aureumHubForm != null && !this.aureumHubForm.IsDisposed)
             {
                 this.aureumHubForm.ApplyCustomThemeStyling();
+            }
+            if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+            {
+                this.aureumFarmForm.ApplyCustomThemeStyling();
             }
             if (this.aureumAiForm != null && !this.aureumAiForm.IsDisposed)
             {
@@ -1358,6 +1373,10 @@ namespace _4RTools.Forms
                     {
                         this.aureumHubForm.UpdateLiveCurrentMap(string.Empty);
                     }
+                    if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                    {
+                        this.aureumFarmForm.UpdateLiveContext(string.Empty, string.Empty, false);
+                    }
                     UpdateSessionSummaryUi();
                     return;
                 }
@@ -1406,6 +1425,11 @@ namespace _4RTools.Forms
                         {
                             TryAutoSwitchProfileForCharacter(normalized);
                         }
+                    }
+
+                    if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                    {
+                        this.aureumFarmForm.UpdateLiveContext(liveMap, this.lastDetectedCharacter, Client.IsTownMap(liveMap));
                     }
                 }
             }
@@ -1841,11 +1865,19 @@ namespace _4RTools.Forms
                         if (activeClient != null && activeClient.IsProcessAlive())
                         {
                             this.vitalsTimer.Start();
-                            if (activeClient.HasMemorySupport && this.aureumHubForm != null && !this.aureumHubForm.IsDisposed)
+                            if (activeClient.HasMemorySupport)
                             {
                                 string initialMap = Client.NormalizeMapName(activeClient.ReadCurrentMap());
+                                string initialChar = activeClient.ReadCharacterName();
                                 this.lastDetectedMap = initialMap;
-                                this.aureumHubForm.UpdateLiveCurrentMap(initialMap);
+                                if (this.aureumHubForm != null && !this.aureumHubForm.IsDisposed)
+                                {
+                                    this.aureumHubForm.UpdateLiveCurrentMap(initialMap);
+                                }
+                                if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                                {
+                                    this.aureumFarmForm.UpdateLiveContext(initialMap, initialChar, Client.IsTownMap(initialMap));
+                                }
                             }
                         }
                         else
@@ -1856,6 +1888,10 @@ namespace _4RTools.Forms
                             if (this.aureumHubForm != null && !this.aureumHubForm.IsDisposed)
                             {
                                 this.aureumHubForm.UpdateLiveCurrentMap(string.Empty);
+                            }
+                            if (this.aureumFarmForm != null && !this.aureumFarmForm.IsDisposed)
+                            {
+                                this.aureumFarmForm.UpdateLiveContext(string.Empty, string.Empty, false);
                             }
                         }
                         break;
@@ -2054,6 +2090,13 @@ namespace _4RTools.Forms
             AureumHubForm frm = new AureumHubForm(this.subject, false);
             this.aureumHubForm = frm;
             RegisterSectionForm("aureum", frm);
+        }
+
+        public void SetAureumFarmWindow()
+        {
+            AureumFarmForm frm = new AureumFarmForm(this.subject, this.session);
+            this.aureumFarmForm = frm;
+            RegisterSectionForm("aureum_farm", frm);
         }
 
         public void SetAureumAiWindow()

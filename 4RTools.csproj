@@ -281,6 +281,15 @@
     <Compile Include="Forms\AureumHubForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\AureumFarmForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FarmMiniHudForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ScreenRegionSelectorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\AureumAiForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -358,6 +367,8 @@
     <Compile Include="Model\Client.cs" />
     <Compile Include="Model\Action.cs" />
     <Compile Include="Model\AureumCatalog.cs" />
+    <Compile Include="Model\AureumFarm\FarmDigitOcr.cs" />
+    <Compile Include="Model\AureumFarm\FarmSessionTracker.cs" />
     <Compile Include="Model\AureumAI\AureumAiService.cs" />
     <Compile Include="Model\AureumVoter\VoterConfig.cs" />
     <Compile Include="Model\AureumVoter\CdpBrowserController.cs" />

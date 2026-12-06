@@ -788,6 +788,42 @@ namespace _4RTools.Forms
                             DescEn = "Set an initial time (e.g., 08:00) in '12h Schedule' to automate via Windows Task Scheduler, and collapse the side panel anytime for a full-width accounts view."
                         }
                     }
+                },
+                new GuideSectionData
+                {
+                    Key = "aureum_farm",
+                    BadgeSymbol = "$",
+                    AccentColor = Color.FromArgb(46, 204, 113),
+                    TitlePt = "15. AureumFarm (Calculadora de Zeny/Hora)",
+                    TaglinePt = "Leitor OCR offline direto da tela do jogo, seleção por arraste, Mini-HUD e histórico",
+                    TipPt = "★ Dica: clique em 'Selecionar Área' e arraste um retângulo exatamente em cima dos números do seu Zeny no Alt+V — as coordenadas ficam relativas à janela do RO!",
+                    TitleEn = "15. AureumFarm (Zeny/Hour Calculator)",
+                    TaglineEn = "Offline game-screen OCR reader, drag-to-select region, floating Mini-HUD, and history",
+                    TipEn = "★ Tip: click 'Select Area' and drag a box directly over your Zeny digits in Alt+V — coordinates track relative to your RO client window!",
+                    Steps = new List<GuideStepData>
+                    {
+                        new GuideStepData
+                        {
+                            HeadingPt = "▸ Seleção Visual & OCR Offline 100% Nativo",
+                            DescPt = "Funciona sem navegador e sem internet: use 'Selecionar Área' ou o 'Padrão 1080p', confira os dígitos reconhecidos em verde na Prévia 3x e clique em 'Iniciar'.",
+                            HeadingEn = "▸ Visual Region Picker & 100% Native Offline OCR",
+                            DescEn = "Works with zero browser or external dependencies: use 'Select Area' or '1080p Preset', confirm the green digit boxes in the 3x Preview, and click 'Start'."
+                        },
+                        new GuideStepData
+                        {
+                            HeadingPt = "▸ Filtro Anti-Glitch, Loot Extra & Pausa na Cidade",
+                            DescPt = "Picos irreais de leitura são filtrados automaticamente. Some valor estimado de drops com '+ Loot (z)', ative 'Pausar na cidade' ou atualize via 'Zeny Manual'.",
+                            HeadingEn = "▸ Anti-Glitch Filter, Extra Loot & Town Auto-Pause",
+                            DescEn = "Spurious OCR jumps are filtered automatically. Add drop value via '+ Loot (z)', toggle 'Pause in town', or update anytime via 'Manual Zeny'."
+                        },
+                        new GuideStepData
+                        {
+                            HeadingPt = "▸ Mini-HUD Flutuante & Histórico com Exportação CSV",
+                            DescPt = "Acompanhe seu Zeny/h flutuando acima do Ragnarok com 'Mini-HUD' e clique em 'Salvar Sessão' para comparar rotas, mapas e lucro/hora ou exportar CSV.",
+                            HeadingEn = "▸ Floating Mini-HUD & Session History with CSV Export",
+                            DescEn = "Keep your live Zeny/h pinned over Ragnarok with 'Mini-HUD' and click 'Save Session' to track routes, maps, profit/hour, or export CSV."
+                        }
+                    }
                 }
             };
         }

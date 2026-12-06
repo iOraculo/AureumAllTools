@@ -18,6 +18,7 @@ namespace _4RTools.Utils
         Mount,
         Utilities,
         AureumHub,
+        AureumFarm,
         AureumAI,
         AureumVoter,
         Profiles,
@@ -133,7 +134,7 @@ namespace _4RTools.Utils
             this.Text = label;
             this.IconKind = iconKind;
             this.Cursor = Cursors.Hand;
-            this.Size = new Size(188, 29);
+            this.Size = new Size(188, 27);
         }
 
         public void ApplyTheme(bool darkMode)
@@ -365,6 +366,16 @@ namespace _4RTools.Utils
                             new Point(cx - 2, cy - 2)
                         };
                         g.FillPolygon(brush, star);
+                        break;
+
+                    case SidebarIconKind.AureumFarm:
+                        // Coin + upward growth chart for AureumFarm
+                        g.DrawEllipse(pen, r.X + 1, r.Y + 4, 8, 8);
+                        g.DrawLine(pen, r.X + 5, r.Y + 6, r.X + 5, r.Y + 10);
+                        g.DrawLine(pen, r.X + 3, r.Y + 8, r.X + 7, r.Y + 8);
+                        g.DrawLine(pen, r.X + 8, r.Y + 6, r.Right - 1, r.Y + 2);
+                        g.DrawLine(pen, r.Right - 4, r.Y + 2, r.Right - 1, r.Y + 2);
+                        g.DrawLine(pen, r.Right - 1, r.Y + 2, r.Right - 1, r.Y + 5);
                         break;
 
                     case SidebarIconKind.AureumAI:
