@@ -758,34 +758,34 @@ namespace _4RTools.Forms
                     Key = "aureum_voter",
                     BadgeSymbol = "☑",
                     AccentColor = Color.FromArgb(50, 196, 120),
-                    TitlePt = "14. Auto-Voter & Hora da Votação (12h)",
-                    TaglinePt = "Automação nativa via Edge/Chrome unificada ao Timer Manual 12h e lembretes",
-                    TipPt = "★ Dica: já votou pelo celular? Abra a sub-aba 'Hora da Votação (Timer 12h)' aqui mesmo no Auto-Voter, digite a hora (ex.: 14:30) e clique em 'Definir'!",
-                    TitleEn = "14. Auto-Voter & Vote Time (12h)",
-                    TaglineEn = "Native Edge/Chrome automation unified with manual 12h Vote Timer and reminders",
-                    TipEn = "★ Tip: already voted on mobile? Switch to 'Vote Time (12h Timer)' right inside Auto-Voter, enter the time (e.g., 14:30) and click 'Set'!",
+                    TitlePt = "14. Auto-Voter & Timers 12h (Tela Única)",
+                    TaglinePt = "Automação via Edge/Chrome, sincronização real com o site, timer ao vivo por conta e alertas",
+                    TipPt = "★ Dica: clique em 'Sincronizar' para ler os cooldowns reais de todas as contas direto de aureumro.com, ou clique em 'Ocultar Painel' para expandir a tabela!",
+                    TitleEn = "14. Auto-Voter & 12h Timers (Unified View)",
+                    TaglineEn = "Edge/Chrome automation, live site sync per account, real-time countdowns, and alerts",
+                    TipEn = "★ Tip: click 'Sync Site' to read live cooldowns for every active account from aureumro.com, or click 'Hide Panel' to expand the accounts grid!",
                     Steps = new List<GuideStepData>
                     {
                         new GuideStepData
                         {
-                            HeadingPt = "▸ Contas, Lote & Execução Nativa",
-                            DescPt = "Adicione contas na aba Auto-Voter ou abra o Painel Web para cadastro em lote, webhook do Discord, paralelismo e screenshots de erro. Clique em 'Rodar Agora' para girar a roleta e votar.",
-                            HeadingEn = "▸ Accounts, Batch & Native Execution",
-                            DescEn = "Add accounts in the Auto-Voter tab or open the Web Panel for batch import, Discord webhook, concurrency, and error screenshots. Click 'Run Now' to spin roulette and vote."
+                            HeadingPt = "▸ Tabela Ao Vivo, Sincronização & Exclusão",
+                            DescPt = "Veja Roleta e cronômetro regressivo de Votos em tempo real para todas as contas. Clique em 'Sincronizar' para ler o site sem votar, '✕' ou 'Excluir' para remover uma conta e botão direito para ações individuais.",
+                            HeadingEn = "▸ Live Grid, Site Sync & Account Removal",
+                            DescEn = "See Roulette and live Vote countdowns for all accounts. Click 'Sync Site' to read real site status without voting, '✕' or 'Delete' to remove an account, and right-click for per-account actions."
                         },
                         new GuideStepData
                         {
-                            HeadingPt = "▸ Agendamento Automático de 12h",
-                            DescPt = "Defina a hora inicial (ex.: 08:00) e clique em 'Ativar 12h' para criar a tarefa AureumVoter_12h no Agendador de Tarefas do Windows com duas execuções diárias.",
-                            HeadingEn = "▸ 12h Automatic Scheduling",
-                            DescEn = "Set the initial time (e.g., 08:00) and click 'Enable 12h' to register the AureumVoter_12h task in Windows Task Scheduler running twice daily."
+                            HeadingPt = "▸ Ajuste Manual de Horário & Lembretes",
+                            DescPt = "Clique em 'Hora' para definir manualmente o último voto (HH:mm), marcar como votado ou zerar o cooldown de uma conta ou de todas. Ative avisos desktop e som no painel lateral.",
+                            HeadingEn = "▸ Manual Time & Desktop Reminders",
+                            DescEn = "Click 'Time' to manually enter last vote HH:mm, mark voted, or reset cooldowns for one or all active accounts. Toggle desktop and sound alerts in the collapsible side panel."
                         },
                         new GuideStepData
                         {
-                            HeadingPt = "▸ Hora da Votação (Timer 12h + Lembrete)",
-                            DescPt = "Na sub-aba 'Hora da Votação (Timer 12h)', acompanhe os topsites oficiais, ajuste o último horário manualmente e receba alerta sonoro/desktop quando liberar.",
-                            HeadingEn = "▸ Vote Time (12h Timer + Reminder)",
-                            DescEn = "In the 'Vote Time (12h Timer)' sub-tab, track official topsites, manually adjust last vote timestamps, and receive sound/desktop notifications when ready."
+                            HeadingPt = "▸ Agendamento 12h & Painel Lateral Retrátil",
+                            DescPt = "Configure a hora inicial (ex.: 08:00) em 'Agenda 12h' para rodar em segundo plano via Windows Task Scheduler, e recolha o painel lateral quando quiser foco total nas contas.",
+                            HeadingEn = "▸ 12h Scheduling & Collapsible Side Panel",
+                            DescEn = "Set an initial time (e.g., 08:00) in '12h Schedule' to automate via Windows Task Scheduler, and collapse the side panel anytime for a full-width accounts view."
                         }
                     }
                 }

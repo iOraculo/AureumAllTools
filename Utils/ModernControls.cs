@@ -492,7 +492,7 @@ namespace _4RTools.Utils
                 this.isActive ? FontManager.Bold(9F) : FontManager.Regular(9F),
                 rect,
                 textColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
     }
 

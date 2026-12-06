@@ -5,6 +5,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 using _4RTools.Forms;
 using _4RTools.Model;
 using _4RTools.Model.AureumAI;
@@ -291,23 +292,40 @@ namespace _4RTools.Tests
                 aiForm.ApplyCustomThemeStyling();
                 voterForm.ApplyCustomThemeStyling();
 
-                Assert.Equal("auto", voterForm.ActiveSubTab);
-                Assert.Single(voterForm.Controls.Find("btnVoterSubAuto", true));
-                Assert.Single(voterForm.Controls.Find("btnVoterSubManual", true));
-                Assert.Single(voterForm.Controls.Find("btnOpenVotePage", true));
-                Assert.Single(voterForm.Controls.Find("btnMarkAllVoted", true));
-                Assert.Single(voterForm.Controls.Find("panelTopsitesList", true));
+                Assert.Empty(voterForm.Controls.Find("btnVoterSubAuto", true));
+                Assert.Empty(voterForm.Controls.Find("btnVoterSubManual", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterSyncSite", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterRemoveAccount", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterManualTime", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterOpenSite", true));
+                Assert.Single(voterForm.Controls.Find("btnVoterToggleSidePanel", true));
+                Assert.Single(voterForm.Controls.Find("cardVoterSchedule", true));
+                Assert.Single(voterForm.Controls.Find("chkVoteReminder", true));
+                Assert.Single(voterForm.Controls.Find("chkVoteSound", true));
 
-                voterForm.SelectSubTab("manual");
-                Assert.Equal("manual", voterForm.ActiveSubTab);
-                voterForm.SelectSubTab("auto");
-                Assert.Equal("auto", voterForm.ActiveSubTab);
+                DataGridView grid = Assert.IsType<DataGridView>(Assert.Single(voterForm.Controls.Find("dgvVoterAccounts", true)));
+                Control sideCard = Assert.Single(voterForm.Controls.Find("cardVoterSchedule", true));
+                Assert.Equal(ScrollBars.Vertical, grid.ScrollBars);
+                Assert.Equal(DataGridViewAutoSizeColumnsMode.Fill, grid.AutoSizeColumnsMode);
+                Assert.True(voterForm.IsSidePanelVisible);
+                Assert.True(sideCard.Visible);
+                Assert.Equal(404, grid.Width);
+
+                voterForm.SetSidePanelVisible(false, false);
+                Assert.False(voterForm.IsSidePanelVisible);
+                Assert.False(sideCard.Visible);
+                Assert.Equal(604, grid.Width);
+
+                voterForm.SetSidePanelVisible(true, false);
+                Assert.True(voterForm.IsSidePanelVisible);
+                Assert.True(sideCard.Visible);
+                Assert.Equal(404, grid.Width);
 
                 LocalizationManager.SetLanguage(LocalizationManager.LANG_EN_US);
                 subject.Notify(new _4RTools.Utils.Message(MessageCode.LANGUAGE_CHANGED, LocalizationManager.LANG_EN_US));
                 Assert.Contains("AureumRO", aiForm.Controls.Find("lblAureumAiRoFolder", true)[0].Text);
-                Assert.Contains("Open Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
-                Assert.Contains("Vote Time", voterForm.Controls.Find("btnVoterSubManual", true)[0].Text);
+                Assert.Contains("Web Panel", voterForm.Controls.Find("btnVoterOpenWeb", true)[0].Text);
+                Assert.Contains("Sync Site", voterForm.Controls.Find("btnVoterSyncSite", true)[0].Text);
             }
 
             using (MultiAccountShellForm shell = new MultiAccountShellForm())
@@ -317,6 +335,82 @@ namespace _4RTools.Tests
                 Assert.Single(c.Controls.Find("nav_aureum_ai", true));
                 Assert.Single(c.Controls.Find("nav_aureum_voter", true));
             }
+        }
+
+        [Fact]
+        public void VoterSyncStatusAndManualVote_PreserveExactCooldownsAndCleanPausedAccount()
+        {
+            DateTimeOffset now = new DateTimeOffset(2026, 12, 6, 14, 0, 0, TimeSpan.FromHours(-3));
+            var status = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+
+            // Sync with full site cooldown 11h45m (42300s) must NOT get clipped to config cooldown (11.0h)
+            VoterEngine.ApplySyncStatusRecord(
+                status,
+                "acc1",
+                true,
+                new VoteSiteSyncSnapshot { Cooldowns = 2, HasVoteNow = false, MinCooldownS = 42300 },
+                2,
+                11.0,
+                now);
+
+            Assert.True(VoterConfig.IsRouletteDoneToday(status["acc1"], now));
+            TimeSpan? exactRem = VoterConfig.GetRemainingVoteCooldown(status["acc1"], now, 11.0, 2);
+            Assert.True(exactRem.HasValue);
+            Assert.InRange(exactRem.Value.TotalSeconds, 42295, 42305);
+
+            // Sync when site says vote is available clears cooldowns and pending roulette
+            VoterEngine.ApplySyncStatusRecord(
+                status,
+                "acc1",
+                false,
+                new VoteSiteSyncSnapshot { Cooldowns = 1, HasVoteNow = true, MinCooldownS = null },
+                2,
+                11.0,
+                now);
+            Assert.False(VoterConfig.IsRouletteDoneToday(status["acc1"], now));
+            Assert.Null(VoterConfig.GetRemainingVoteCooldown(status["acc1"], now, 11.0, 2));
+
+            // Manual status & RemoveAccount cleanup via AureumVoterService
+            string voterDir = Path.Combine(this.tempDir, "voter_sync_manual");
+            string cfgPath = Path.Combine(voterDir, "config.json");
+            string statusPath = Path.Combine(voterDir, "status_contas.json");
+            AureumVoterService svc = new AureumVoterService(
+                cfgPath,
+                statusPath,
+                Path.Combine(voterDir, "logs"),
+                Path.Combine(voterDir, "screenshots"),
+                Path.Combine(this.tempDir, "AureumTools.exe"));
+
+            var cfgUpd = new Dictionary<string, object>();
+            cfgUpd["senha_padrao"] = "secret123";
+            svc.UpdateConfig(cfgUpd);
+
+            var acc = new Dictionary<string, object>();
+            acc["modo"] = "unica";
+            acc["usuario"] = "accTest";
+            acc["usar_senha_padrao"] = true;
+            svc.AddAccounts(acc);
+
+            svc.SetManualVoteStatus("accTest", DateTimeOffset.Now.AddHours(-2), false);
+            Dictionary<string, object> state = svc.GetStatePayload();
+            var rows = state["contas"] as List<Dictionary<string, object>>;
+            Assert.Single(rows);
+            Assert.False(Convert.ToBoolean(rows[0]["votos_disponivel"]));
+            Assert.InRange(Convert.ToInt32(rows[0]["votos_restante_s"]), 35000, 36500);
+
+            svc.SetManualVoteStatus("accTest", null, true);
+            Dictionary<string, object> stateReset = svc.GetStatePayload();
+            var rowsReset = stateReset["contas"] as List<Dictionary<string, object>>;
+            Assert.True(Convert.ToBoolean(rowsReset[0]["votos_disponivel"]));
+            Assert.Equal(0, Convert.ToInt32(rowsReset[0]["votos_restante_s"]));
+
+            var pauseUpd = new Dictionary<string, object>();
+            pauseUpd["pausada"] = true;
+            svc.UpdateAccount("accTest", pauseUpd);
+            svc.RemoveAccount("accTest");
+
+            Dictionary<string, object> rawAfter = VoterConfig.LoadRawConfig(cfgPath);
+            Assert.DoesNotContain("accTest", VoterConfig.GetPausedSet(rawAfter));
         }
     }
 }

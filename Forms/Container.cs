@@ -640,7 +640,8 @@ namespace _4RTools.Forms
                     Font = sectionTitleFont,
                     Location = new Point(14, 9),
                     Name = "lblSectionTitle",
-                    Size = new Size(604, 22)
+                    Size = new Size(604, 22),
+                    UseMnemonic = false
                 };
 
                 this.lblSectionSubtitle = new Label
@@ -651,7 +652,8 @@ namespace _4RTools.Forms
                     Location = new Point(14, 32),
                     Name = "lblSectionSubtitle",
                     Size = new Size(604, 18),
-                    Tag = ThemeManager.TAG_MUTED_TEXT
+                    Tag = ThemeManager.TAG_MUTED_TEXT,
+                    UseMnemonic = false
                 };
 
                 this.sectionHostPanel = new Panel

@@ -17,6 +17,7 @@ namespace _4RTools.Model.AureumVoter
         public bool OnlyRoulette { get; set; }
         public bool OnlyVotes { get; set; }
         public bool Force { get; set; }
+        public bool SyncOnly { get; set; }
         public int Parallel { get; set; }
         public int MaxAttempts { get; set; }
         public string Browser { get; set; }
@@ -30,6 +31,13 @@ namespace _4RTools.Model.AureumVoter
             this.MaxAttempts = 2;
             this.Browser = "auto";
         }
+    }
+
+    public sealed class VoteSiteSyncSnapshot
+    {
+        public int Cooldowns { get; set; }
+        public bool HasVoteNow { get; set; }
+        public int? MinCooldownS { get; set; }
     }
 
     public sealed class VoterRateLimiter
@@ -140,7 +148,8 @@ namespace _4RTools.Model.AureumVoter
             string statusPath,
             Dictionary<string, object> config,
             VoterRunOptions options,
-            Action<string, string> log)
+            Action<string, string> log,
+            Action<string> onAccountUpdated = null)
         {
             Stopwatch totalSw = Stopwatch.StartNew();
             SemaphoreSlim statusLock = new SemaphoreSlim(1, 1);
@@ -196,7 +205,8 @@ namespace _4RTools.Model.AureumVoter
                                     options,
                                     log,
                                     capturedRound,
-                                    rateLimiter).ConfigureAwait(false);
+                                    rateLimiter,
+                                    onAccountUpdated).ConfigureAwait(false);
 
                                 if (res.Status != "PULADA" && intervalBetweenAccounts > 0 && capturedIdx < totalRound - 1)
                                 {
@@ -255,7 +265,10 @@ namespace _4RTools.Model.AureumVoter
             }
 
             PrintSummary(ordered, durationSeconds, log);
-            await SendDiscordWebhookAsync(config, ordered, durationSeconds, log).ConfigureAwait(false);
+            if (!options.SyncOnly)
+            {
+                await SendDiscordWebhookAsync(config, ordered, durationSeconds, log).ConfigureAwait(false);
+            }
 
             for (int i = 0; i < ordered.Count; i++)
             {
@@ -277,12 +290,31 @@ namespace _4RTools.Model.AureumVoter
             VoterRunOptions options,
             Action<string, string> log,
             int attemptNum,
-            VoterRateLimiter rateLimiter)
+            VoterRateLimiter rateLimiter,
+            Action<string> onAccountUpdated = null)
         {
             DateTimeOffset now = VoterConfig.GetNow(config);
             double cooldownH = VoterConfig.GetDouble(config, "cooldown_votos_horas", 11.0);
             int expectedVotes = VoterConfig.GetInt(config, "votos_esperados", 2);
             double shortCooldownWait = VoterConfig.GetDouble(config, "espera_max_cooldown_curto_s", 180.0);
+
+            if (options.SyncOnly)
+            {
+                return await SyncAccountOnSiteAsync(
+                    browser,
+                    account,
+                    status,
+                    statusPath,
+                    statusLock,
+                    config,
+                    options,
+                    log,
+                    attemptNum,
+                    rateLimiter,
+                    cooldownH,
+                    expectedVotes,
+                    onAccountUpdated).ConfigureAwait(false);
+            }
 
             Dictionary<string, object> currentRec = null;
             await statusLock.WaitAsync().ConfigureAwait(false);
@@ -389,6 +421,7 @@ namespace _4RTools.Model.AureumVoter
                                 status, statusPath, statusLock, account.Usuario,
                                 true, null, null, null, null,
                                 VoterConfig.GetNow(config)).ConfigureAwait(false);
+                            if (onAccountUpdated != null) onAccountUpdated(account.Usuario);
                         }
                     }
                     catch (Exception exRoulette)
@@ -417,6 +450,7 @@ namespace _4RTools.Model.AureumVoter
                                 status, statusPath, statusLock, account.Usuario,
                                 null, true, voteRes.Cooldowns, voteRes.MenorCooldownS, cooldownH,
                                 VoterConfig.GetNow(config)).ConfigureAwait(false);
+                            if (onAccountUpdated != null) onAccountUpdated(account.Usuario);
                         }
                         else
                         {
@@ -482,6 +516,240 @@ namespace _4RTools.Model.AureumVoter
             await browser.CloseExtraTargetsAsync(page.BrowserContextId, page.TargetId).ConfigureAwait(false);
             await browser.DisposeBrowserContextAsync(page.BrowserContextId).ConfigureAwait(false);
             return resultToReturn;
+        }
+
+        private static async Task<VoterAccountResult> SyncAccountOnSiteAsync(
+            CdpBrowser browser,
+            VoterAccount account,
+            Dictionary<string, Dictionary<string, object>> status,
+            string statusPath,
+            SemaphoreSlim statusLock,
+            Dictionary<string, object> config,
+            VoterRunOptions options,
+            Action<string, string> log,
+            int attemptNum,
+            VoterRateLimiter rateLimiter,
+            double cooldownH,
+            int expectedVotes,
+            Action<string> onAccountUpdated)
+        {
+            if (log != null)
+            {
+                log("INFO", string.Format(CultureInfo.InvariantCulture,
+                    "--- [{0}] Sincronizando estado no site (tentativa {1}) ---",
+                    account.Usuario, attemptNum));
+            }
+
+            int timeoutMs = VoterConfig.GetInt(config, "timeout_ms", 15000);
+            bool optimizeHeadless = VoterConfig.GetBool(config, "otimizar_headless", true);
+            CdpPage page = await browser.CreateIsolatedPageAsync(options.Headless, optimizeHeadless, timeoutMs).ConfigureAwait(false);
+
+            VoterAccountResult res = new VoterAccountResult();
+            res.Usuario = account.Usuario;
+            res.Tentativas = attemptNum;
+
+            string errMsg = null;
+            bool rouletteDoneToday = false;
+            VoteSiteSyncSnapshot voteSync = null;
+
+            try
+            {
+                await LoginAsync(page, account, config, log, rateLimiter).ConfigureAwait(false);
+                rouletteDoneToday = await SyncRouletteStatusAsync(page, account.Usuario, config, log).ConfigureAwait(false);
+                voteSync = await SyncVotingStatusAsync(page, account.Usuario, config, log).ConfigureAwait(false);
+
+                await statusLock.WaitAsync().ConfigureAwait(false);
+                try
+                {
+                    ApplySyncStatusRecord(
+                        status,
+                        account.Usuario,
+                        rouletteDoneToday,
+                        voteSync,
+                        expectedVotes,
+                        cooldownH,
+                        VoterConfig.GetNow(config));
+                    VoterConfig.SaveStatusAtomic(statusPath, status);
+                }
+                finally
+                {
+                    statusLock.Release();
+                }
+
+                if (onAccountUpdated != null) onAccountUpdated(account.Usuario);
+
+                string vDetail = (!voteSync.HasVoteNow && voteSync.Cooldowns >= expectedVotes && voteSync.MinCooldownS.HasValue)
+                    ? VoterConfig.FormatSecondsHms(voteSync.MinCooldownS.Value)
+                    : "Disponivel";
+
+                res.Status = "OK";
+                res.RoletaOk = true;
+                res.VotosOk = true;
+                res.Detalhe = string.Format(CultureInfo.InvariantCulture,
+                    "Sincronizado | Roleta: {0} | Votos: {1}",
+                    rouletteDoneToday ? "Feita" : "Pendente",
+                    vDetail);
+
+                if (log != null) log("INFO", "[" + account.Usuario + "] " + res.Detalhe);
+            }
+            catch (Exception exSync)
+            {
+                errMsg = exSync.Message;
+            }
+
+            if (errMsg != null)
+            {
+                if (log != null) log("ERROR", "[" + account.Usuario + "] Erro ao sincronizar: " + errMsg);
+                await SaveErrorScreenshotAsync(page, options.ScreenshotsDir, account.Usuario, "sync", log).ConfigureAwait(false);
+                res.Status = "ERRO";
+                res.RoletaOk = false;
+                res.VotosOk = false;
+                res.Detalhe = "Sync: " + errMsg;
+            }
+
+            await browser.CloseExtraTargetsAsync(page.BrowserContextId, page.TargetId).ConfigureAwait(false);
+            await browser.DisposeBrowserContextAsync(page.BrowserContextId).ConfigureAwait(false);
+            return res;
+        }
+
+        private static async Task<bool> SyncRouletteStatusAsync(
+            CdpPage page,
+            string usuario,
+            Dictionary<string, object> config,
+            Action<string, string> log)
+        {
+            int timeoutMs = VoterConfig.GetInt(config, "timeout_ms", 15000);
+            string urlBase = VoterConfig.GetString(config, "url_base", "https://aureumro.com").TrimEnd('/');
+            string urlRoleta = urlBase + "/roleta/";
+
+            await page.NavigateAsync(urlRoleta, timeoutMs).ConfigureAwait(false);
+            await page.WaitForJsConditionAsync(
+                "(function(){" + JsIsVisibleHelper + " return _isVis(document.querySelector('#state-rou')); })()",
+                timeoutMs,
+                250).ConfigureAwait(false);
+            await Task.Delay(800).ConfigureAwait(false);
+
+            object canSpinObj = await page.EvaluateRawAsync(
+                "(function(){" + JsIsVisibleHelper + " var b = document.querySelector('#btn-spin'); return Boolean(b && _isVis(b) && !b.disabled); })()",
+                5000).ConfigureAwait(false);
+            bool canSpin = canSpinObj is bool && (bool)canSpinObj;
+            bool done = !canSpin;
+            if (log != null) log("INFO", "[" + usuario + "] Roleta no site: " + (done ? "Feita hoje" : "Pendente"));
+            return done;
+        }
+
+        private static async Task<VoteSiteSyncSnapshot> SyncVotingStatusAsync(
+            CdpPage page,
+            string usuario,
+            Dictionary<string, object> config,
+            Action<string, string> log)
+        {
+            int timeoutMs = VoterConfig.GetInt(config, "timeout_ms", 15000);
+            int expectedVotes = VoterConfig.GetInt(config, "votos_esperados", 2);
+            string urlBase = VoterConfig.GetString(config, "url_base", "https://aureumro.com").TrimEnd('/');
+            string urlVotar = urlBase + "/votar/";
+
+            await page.NavigateAsync(urlVotar, timeoutMs).ConfigureAwait(false);
+            await page.WaitForDomContentLoadedAsync(timeoutMs).ConfigureAwait(false);
+            await page.WaitForLoadCompleteAsync(8000).ConfigureAwait(false);
+            try
+            {
+                string jsCardsReady = @"(function(){
+                    var t = (document.body ? document.body.innerText : '').toUpperCase();
+                    var votar = (t.match(/VOTAR\s+AGORA/g) || []).length;
+                    var cd = (t.match(/AGUARDANDO\s+COOLDOWN/g) || []).length;
+                    var andam = (t.match(/AGUARDANDO\s+VOTA[ÇC][ÃA]O|VOTO\s+CONTABILIZADO/g) || []).length;
+                    return (votar + cd + andam) >= " + expectedVotes.ToString(CultureInfo.InvariantCulture) + @";
+                })()";
+                await page.WaitForJsConditionAsync(jsCardsReady, 10000, 300).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+            }
+            await Task.Delay(1200).ConfigureAwait(false);
+
+            string bodyUpper = (await page.GetBodyTextAsync().ConfigureAwait(false)).ToUpperInvariant();
+            int cooldownsOnScreen = CountSubstring(bodyUpper, "AGUARDANDO COOLDOWN");
+            bool hasVoteNow = bodyUpper.Contains("VOTAR AGORA");
+            List<int> timers = VoterConfig.ExtractCooldownSeconds(bodyUpper);
+            int? minCd = null;
+            if (timers.Count > 0)
+            {
+                int m = timers[0];
+                for (int i = 1; i < timers.Count; i++) if (timers[i] < m) m = timers[i];
+                minCd = m;
+            }
+
+            if (log != null)
+            {
+                log("INFO", string.Format(CultureInfo.InvariantCulture,
+                    "[{0}] Votos no site: cooldowns={1}/{2}, votarAgora={3}, menor={4}",
+                    usuario, cooldownsOnScreen, expectedVotes, hasVoteNow, minCd.HasValue ? VoterConfig.FormatSecondsHms(minCd.Value) : "-"));
+            }
+
+            return new VoteSiteSyncSnapshot
+            {
+                Cooldowns = cooldownsOnScreen,
+                HasVoteNow = hasVoteNow,
+                MinCooldownS = minCd
+            };
+        }
+
+        public static void ApplySyncStatusRecord(
+            Dictionary<string, Dictionary<string, object>> status,
+            string usuario,
+            bool rouletteDoneToday,
+            VoteSiteSyncSnapshot voteSync,
+            int expectedVotes,
+            double cooldownVotosHoras,
+            DateTimeOffset now)
+        {
+            if (status == null || string.IsNullOrEmpty(usuario)) return;
+            VoteSiteSyncSnapshot sync = voteSync ?? new VoteSiteSyncSnapshot();
+            string nowIso = now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+
+            Dictionary<string, object> existing;
+            Dictionary<string, object> reg = status.TryGetValue(usuario, out existing) && existing != null
+                ? new Dictionary<string, object>(existing, StringComparer.Ordinal)
+                : new Dictionary<string, object>(StringComparer.Ordinal);
+
+            if (rouletteDoneToday)
+            {
+                reg["roleta"] = true;
+                if (!VoterConfig.IsRouletteDoneToday(reg, now))
+                {
+                    reg["roleta_em"] = nowIso;
+                }
+            }
+            else
+            {
+                reg["roleta"] = false;
+                reg.Remove("roleta_em");
+            }
+
+            bool allOnCooldown = !sync.HasVoteNow && sync.Cooldowns >= expectedVotes;
+            if (allOnCooldown)
+            {
+                reg["votos_cooldown"] = sync.Cooldowns;
+                DateTimeOffset nextDt = (sync.MinCooldownS.HasValue && sync.MinCooldownS.Value > 0)
+                    ? now.AddSeconds(sync.MinCooldownS.Value)
+                    : now.AddHours(cooldownVotosHoras);
+                reg["votos_proximo_em"] = nextDt.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+                reg["votos_em"] = nextDt.AddHours(-cooldownVotosHoras).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                reg["votos_cooldown"] = sync.Cooldowns;
+                reg.Remove("votos_em");
+                reg.Remove("votos_proximo_em");
+            }
+
+            if (rouletteDoneToday && allOnCooldown)
+            {
+                reg["concluida_em"] = nowIso;
+            }
+
+            status[usuario] = reg;
         }
 
         private static async Task LoginAsync(

@@ -304,6 +304,7 @@ namespace _4RTools.Model.AureumVoter
                     row["roleta_feita"] = rouletteDone;
                     row["votos_disponivel"] = !remTd.HasValue;
                     row["votos_texto"] = VoterConfig.FormatTimedelta(remTd);
+                    row["votos_restante_s"] = remTd.HasValue ? Math.Max(0, (int)Math.Ceiling(remTd.Value.TotalSeconds)) : 0;
                     row["ultima_conclusao"] = ultTxt;
                     accountsView.Add(row);
                 }
@@ -520,6 +521,14 @@ namespace _4RTools.Model.AureumVoter
                     throw new KeyNotFoundException("Conta nao encontrada: " + usuario);
                 }
 
+                HashSet<string> pausedSet = VoterConfig.GetPausedSet(rawCfg);
+                if (pausedSet.Remove(usuario))
+                {
+                    ArrayList pausedArr = new ArrayList();
+                    foreach (string u in pausedSet) pausedArr.Add(u);
+                    rawCfg["contas_pausadas"] = pausedArr;
+                }
+
                 VoterConfig.SaveAccountList(_configPath, rawCfg, filtered);
                 PublishLog("Conta removida: " + usuario, "INFO");
                 NotifyStateChanged("conta_removida");
@@ -527,6 +536,100 @@ namespace _4RTools.Model.AureumVoter
                 Dictionary<string, object> res = new Dictionary<string, object>(StringComparer.Ordinal);
                 res["usuario"] = usuario;
                 res["removida"] = true;
+                return res;
+            }
+        }
+
+        public Dictionary<string, object> SetManualVoteStatus(string usuarioOrNullForAll, DateTimeOffset? lastVoteLocalTime, bool reset)
+        {
+            lock (_stateLock)
+            {
+                Dictionary<string, object> rawCfg = VoterConfig.LoadRawConfig(_configPath);
+                Dictionary<string, object> effCfg = VoterConfig.LoadEffectiveConfig(_configPath);
+                Dictionary<string, Dictionary<string, object>> status = VoterConfig.LoadStatus(_statusPath);
+                DateTimeOffset now = VoterConfig.GetNow(effCfg);
+                double cooldownH = VoterConfig.GetDouble(effCfg, "cooldown_votos_horas", 11.0);
+                int expectedVotes = VoterConfig.GetInt(effCfg, "votos_esperados", 2);
+
+                HashSet<string> paused = VoterConfig.GetPausedSet(rawCfg);
+                List<VoterRawAccount> accounts = VoterConfig.MaterializeRawAccounts(rawCfg);
+                List<string> targets = new List<string>();
+
+                if (!string.IsNullOrWhiteSpace(usuarioOrNullForAll))
+                {
+                    string requested = usuarioOrNullForAll.Trim();
+                    bool found = false;
+                    for (int i = 0; i < accounts.Count; i++)
+                    {
+                        if (string.Equals(accounts[i].Usuario, requested, StringComparison.Ordinal))
+                        {
+                            targets.Add(accounts[i].Usuario);
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        throw new KeyNotFoundException("Conta nao encontrada: " + requested);
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < accounts.Count; i++)
+                    {
+                        if (!paused.Contains(accounts[i].Usuario))
+                        {
+                            targets.Add(accounts[i].Usuario);
+                        }
+                    }
+                    if (targets.Count == 0)
+                    {
+                        throw new ArgumentException("Nenhuma conta ativa cadastrada para atualizar.");
+                    }
+                }
+
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    string user = targets[i];
+                    Dictionary<string, object> existing;
+                    Dictionary<string, object> reg = status.TryGetValue(user, out existing) && existing != null
+                        ? new Dictionary<string, object>(existing, StringComparer.Ordinal)
+                        : new Dictionary<string, object>(StringComparer.Ordinal);
+
+                    if (reset)
+                    {
+                        reg["votos_cooldown"] = 0;
+                        reg.Remove("votos_em");
+                        reg.Remove("votos_proximo_em");
+                    }
+                    else
+                    {
+                        DateTimeOffset lastVote = lastVoteLocalTime.HasValue
+                            ? lastVoteLocalTime.Value.ToOffset(now.Offset)
+                            : now;
+                        DateTimeOffset nextDt = lastVote.AddHours(12.0);
+                        reg["votos_cooldown"] = expectedVotes;
+                        reg["votos_proximo_em"] = nextDt.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+                        reg["votos_em"] = nextDt.AddHours(-cooldownH).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+                    }
+
+                    status[user] = reg;
+                }
+
+                VoterConfig.SaveStatusAtomic(_statusPath, status);
+                string scopeLabel = !string.IsNullOrWhiteSpace(usuarioOrNullForAll)
+                    ? usuarioOrNullForAll.Trim()
+                    : (targets.Count + " conta(s) ativa(s)");
+                PublishLog(
+                    reset
+                        ? ("Cooldown de votos zerado manualmente para " + scopeLabel + ".")
+                        : ("Horario de voto atualizado manualmente para " + scopeLabel + "."),
+                    "INFO");
+                NotifyStateChanged("status_manual_atualizado");
+
+                Dictionary<string, object> res = new Dictionary<string, object>(StringComparer.Ordinal);
+                res["ok"] = true;
+                res["atualizadas"] = targets.Count;
                 return res;
             }
         }
@@ -677,16 +780,18 @@ namespace _4RTools.Model.AureumVoter
                 VoterConfig.ValidateConfig(cfg, targetAccounts, true, delegate(string w) { PublishLog(w, "WARNING", true); });
 
                 string mode = VoterConfig.GetString(payload, "modo", "tudo").Trim().ToLowerInvariant();
-                bool force = VoterConfig.GetBool(payload, "forcar", false);
+                bool isSync = (mode == "sincronizar" || mode == "sync");
+                bool force = isSync || VoterConfig.GetBool(payload, "forcar", false);
                 bool headless = payload.ContainsKey("headless") && payload["headless"] != null
                     ? VoterConfig.GetBool(payload, "headless", false)
-                    : VoterConfig.GetBool(cfg, "headless", false);
+                    : (isSync || VoterConfig.GetBool(cfg, "headless", false));
 
                 VoterRunOptions options = new VoterRunOptions();
                 options.Headless = headless;
-                options.OnlyRoulette = (mode == "roleta");
-                options.OnlyVotes = (mode == "votos");
+                options.OnlyRoulette = !isSync && (mode == "roleta");
+                options.OnlyVotes = !isSync && (mode == "votos");
                 options.Force = force;
+                options.SyncOnly = isSync;
                 options.Parallel = Math.Max(1, VoterConfig.GetInt(cfg, "paralelo", 1));
                 options.MaxAttempts = Math.Max(1, VoterConfig.GetInt(cfg, "max_tentativas", 2));
                 options.Browser = VoterConfig.GetString(cfg, "navegador", "auto");
@@ -713,7 +818,8 @@ namespace _4RTools.Model.AureumVoter
                             _statusPath,
                             cfg,
                             options,
-                            delegate(string lvl, string msg) { PublishLog(msg, lvl, true); }).ConfigureAwait(false);
+                            delegate(string lvl, string msg) { PublishLog(msg, lvl, true); },
+                            delegate(string u) { NotifyStateChanged("conta_atualizada:" + u); }).ConfigureAwait(false);
                     }
                     catch (Exception ex)
                     {

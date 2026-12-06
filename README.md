@@ -7,7 +7,7 @@
 <br /><br />
 
 [![Plataforma](https://img.shields.io/badge/Windows-.NET%204.7.2-D4AF37?style=for-the-badge&labelColor=120C03)](#compila%C3%A7%C3%A3o-e-testes)
-[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.0.1%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
+[![Versão](https://img.shields.io/badge/Vers%C3%A3o-v3.0.2%20All--in--One-ECC861?style=for-the-badge&labelColor=120C03)](#funcionalidades-unificadas)
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20EN--US-A67E1A?style=for-the-badge&labelColor=120C03)](#interface-e-identidade-visual)
 
 **Suíte oficial tudo-em-um em um único executável (`AureumTools.exe`) para o [AureumRO](https://aureumro.com/).**  
@@ -30,7 +30,7 @@ Reúne em um só aplicativo nativo Windows: **AureumTools** (Multi-Conta 3 em 1,
 
 ### ☑ Auto-Voter (AureumVoter 100% Nativo em C#)
 - **Zero Python / Zero Playwright:** controla diretamente o **Microsoft Edge** ou **Google Chrome** instalado via Chrome DevTools Protocol (`ClientWebSocket`).
-- **Aba dedicada `Auto-Voter` unificada:** duas sub-abas integradas — **Auto-Voter (Contas & 12h)** (resumo, tabela ao vivo, `+ Conta`, console, agendamento 12h `AureumVoter_12h` e **Painel Web completo**) e **Hora da Votação (Timer 12h)** (topsites oficiais, ajuste manual do último horário e lembrete sonoro/desktop).
+- **Aba dedicada `Auto-Voter` unificada (tela única):** tabela ao vivo de todas as contas com Roleta e cronômetro regressivo de Votos por segundo, botão **Sincronizar** (consulta o estado real em `aureumro.com` para cada conta), ajuste manual de horário (`Hora`), exclusão rápida (`✕` / `Excluir` / `Delete`), painel lateral retrátil (`Ocultar Painel`) de Agenda 12h + lembretes, console ao vivo e **Painel Web completo**.
 - **Compatível com agendamento e linha de comando (CLI):**
   ```powershell
   AureumTools.exe --voter --headless --sem-pausa
