@@ -29,9 +29,6 @@ namespace _4RTools.Forms
         private Font gridStrikeFont;
 
         private ToolTip hubToolTip;
-        private System.Windows.Forms.Timer copyFeedbackTimer;
-        private Button copyFeedbackButton;
-        private string copyFeedbackOriginalText;
 
         // Top sub-tabs
         private SegmentedTabButton btnSubCards;
@@ -45,7 +42,6 @@ namespace _4RTools.Forms
         private ComboBox cbCardCategory;
         private ComboBox cbCardStatus;
         private TextBox txtCardSearch;
-        private Button btnCopyCardNpc;
         private Label lblCardProgress;
         private CheckBox chkHideCollectedCards;
         private Button btnMarkVisibleCards;
@@ -99,9 +95,6 @@ namespace _4RTools.Forms
             BuildSubTabBar();
             BuildCardsPanel();
             BuildMapsPanel();
-
-            this.copyFeedbackTimer = new System.Windows.Forms.Timer { Interval = 1400 };
-            this.copyFeedbackTimer.Tick += OnCopyFeedbackTick;
 
             AureumProgressStore.ProgressChanged += OnExternalProgressChanged;
             if (this.subject != null)
@@ -163,7 +156,7 @@ namespace _4RTools.Forms
                 Font = this.smallFont,
                 Location = new Point(6, 4),
                 Name = "cbCardCategory",
-                Size = new Size(170, 21)
+                Size = new Size(194, 21)
             };
             this.cbCardCategory.SelectedIndexChanged += (s, e) =>
             {
@@ -174,9 +167,9 @@ namespace _4RTools.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = this.smallFont,
-                Location = new Point(182, 4),
+                Location = new Point(206, 4),
                 Name = "cbCardStatus",
-                Size = new Size(92, 21)
+                Size = new Size(112, 21)
             };
             this.cbCardStatus.SelectedIndexChanged += (s, e) =>
             {
@@ -185,37 +178,25 @@ namespace _4RTools.Forms
 
             this.txtCardSearch = new TextBox
             {
+                BorderStyle = BorderStyle.FixedSingle,
                 Font = this.smallFont,
-                Location = new Point(280, 4),
+                Location = new Point(324, 4),
                 Name = "txtCardSearch",
-                Size = new Size(158, 21)
+                Size = new Size(254, 21)
             };
             this.txtCardSearch.TextChanged += (s, e) =>
             {
                 if (!this.isPopulatingUi) RebuildCardCollectionList();
             };
 
-            this.btnCopyCardNpc = new Button
-            {
-                Cursor = Cursors.Hand,
-                Font = this.smallFont,
-                Location = new Point(444, 3),
-                Name = "btnCopyCardNpc",
-                Size = new Size(134, 23),
-                Text = "/navi Colecionador",
-                UseMnemonic = false,
-                UseVisualStyleBackColor = true
-            };
-            this.btnCopyCardNpc.Click += (s, e) => CopyToClipboardWithFeedback(this.catalog.CardNpcNavi, this.btnCopyCardNpc);
-
             this.lblCardProgress = new Label
             {
                 AutoEllipsis = true,
                 AutoSize = false,
                 Font = this.smallBoldFont,
-                Location = new Point(8, 32),
+                Location = new Point(6, 33),
                 Name = "lblCardProgress",
-                Size = new Size(216, 17),
+                Size = new Size(218, 17),
                 UseMnemonic = false
             };
 
@@ -224,7 +205,7 @@ namespace _4RTools.Forms
                 AutoSize = true,
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(226, 31),
+                Location = new Point(228, 33),
                 Name = "chkHideCollectedCards",
                 Text = "Ocultar obtidas",
                 UseMnemonic = false,
@@ -239,9 +220,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(358, 29),
+                Location = new Point(356, 30),
                 Name = "btnMarkVisibleCards",
-                Size = new Size(106, 22),
+                Size = new Size(108, 23),
                 Text = "Marcar visíveis",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -252,9 +233,9 @@ namespace _4RTools.Forms
             {
                 Cursor = Cursors.Hand,
                 Font = this.smallFont,
-                Location = new Point(470, 29),
+                Location = new Point(470, 30),
                 Name = "btnClearVisibleCards",
-                Size = new Size(108, 22),
+                Size = new Size(108, 23),
                 Text = "Desmarcar visív.",
                 UseMnemonic = false,
                 UseVisualStyleBackColor = true
@@ -264,15 +245,14 @@ namespace _4RTools.Forms
             this.panelCardsList = new Panel
             {
                 AutoScroll = true,
-                Location = new Point(6, 55),
+                Location = new Point(6, 58),
                 Name = "panelCardsList",
-                Size = new Size(572, 189)
+                Size = new Size(572, 186)
             };
 
             this.panelCards.Controls.Add(this.cbCardCategory);
             this.panelCards.Controls.Add(this.cbCardStatus);
             this.panelCards.Controls.Add(this.txtCardSearch);
-            this.panelCards.Controls.Add(this.btnCopyCardNpc);
             this.panelCards.Controls.Add(this.lblCardProgress);
             this.panelCards.Controls.Add(this.chkHideCollectedCards);
             this.panelCards.Controls.Add(this.btnMarkVisibleCards);
@@ -336,6 +316,7 @@ namespace _4RTools.Forms
 
             this.txtMapSearch = new TextBox
             {
+                BorderStyle = BorderStyle.FixedSingle,
                 Font = this.smallFont,
                 Location = new Point(402, 4),
                 Name = "txtMapSearch",
@@ -1364,47 +1345,6 @@ namespace _4RTools.Forms
             this.hubToolTip.SetToolTip(this.txtMapSelectedItems, tooltipText);
         }
 
-        private void CopyToClipboardWithFeedback(string text, Button button)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return;
-
-            try
-            {
-                Clipboard.SetText(text);
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn("AureumHubForm", "Failed to copy text to clipboard", ex);
-            }
-
-            if (button == null || button.IsDisposed) return;
-
-            if (this.copyFeedbackButton != null && !this.copyFeedbackButton.IsDisposed && !ReferenceEquals(this.copyFeedbackButton, button))
-            {
-                this.copyFeedbackButton.Text = this.copyFeedbackOriginalText;
-            }
-
-            this.copyFeedbackTimer.Stop();
-            if (!ReferenceEquals(this.copyFeedbackButton, button))
-            {
-                this.copyFeedbackOriginalText = button.Text;
-                this.copyFeedbackButton = button;
-            }
-            button.Text = LocalizationManager.T("aureum.copied");
-            this.copyFeedbackTimer.Start();
-        }
-
-        private void OnCopyFeedbackTick(object sender, EventArgs e)
-        {
-            this.copyFeedbackTimer.Stop();
-            if (this.copyFeedbackButton != null && !this.copyFeedbackButton.IsDisposed && !string.IsNullOrEmpty(this.copyFeedbackOriginalText))
-            {
-                this.copyFeedbackButton.Text = this.copyFeedbackOriginalText;
-            }
-            this.copyFeedbackButton = null;
-            this.copyFeedbackOriginalText = null;
-        }
-
         private static string NormalizeSearch(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
@@ -1495,7 +1435,6 @@ namespace _4RTools.Forms
             this.btnSubCards.Text = LocalizationManager.T("aureum.sub_cards", this.catalog.CardCollections.Count);
             this.btnSubMaps.Text = LocalizationManager.T("aureum.sub_maps", this.catalog.MapCollections.Count);
 
-            this.btnCopyCardNpc.Text = LocalizationManager.T("aureum.copy_card_npc");
             this.chkHideCollectedCards.Text = LocalizationManager.T("aureum.hide_collected");
             this.btnMarkVisibleCards.Text = LocalizationManager.T("aureum.mark_visible");
             this.btnClearVisibleCards.Text = LocalizationManager.T("aureum.clear_visible");
@@ -1518,7 +1457,6 @@ namespace _4RTools.Forms
             this.hubToolTip.SetToolTip(this.cbCardCategory, LocalizationManager.T("tooltip.aureum_card_cat"));
             this.hubToolTip.SetToolTip(this.cbCardStatus, LocalizationManager.T("tooltip.aureum_card_status"));
             this.hubToolTip.SetToolTip(this.txtCardSearch, LocalizationManager.T("aureum.cards_search_tip"));
-            this.hubToolTip.SetToolTip(this.btnCopyCardNpc, this.catalog.CardNpcNavi);
             this.hubToolTip.SetToolTip(this.chkHideCollectedCards, LocalizationManager.T("tooltip.aureum_hide_cards"));
             this.hubToolTip.SetToolTip(this.btnMarkVisibleCards, LocalizationManager.T("tooltip.aureum_mark_vis_cards"));
             this.hubToolTip.SetToolTip(this.btnClearVisibleCards, LocalizationManager.T("tooltip.aureum_clear_vis_cards"));
@@ -1558,12 +1496,6 @@ namespace _4RTools.Forms
             if (disposing)
             {
                 AureumProgressStore.ProgressChanged -= OnExternalProgressChanged;
-                if (this.copyFeedbackTimer != null)
-                {
-                    this.copyFeedbackTimer.Stop();
-                    this.copyFeedbackTimer.Dispose();
-                    this.copyFeedbackTimer = null;
-                }
                 if (this.hubToolTip != null)
                 {
                     this.hubToolTip.Dispose();

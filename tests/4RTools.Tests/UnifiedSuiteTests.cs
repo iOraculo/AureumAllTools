@@ -333,6 +333,8 @@ namespace _4RTools.Tests
             {
                 Container c = shell.GetAccountContainer(0);
                 Assert.NotNull(c);
+                Assert.Single(c.Controls.Find("nav_aureum", true));
+                Assert.Equal("AureumCollection", c.Controls.Find("nav_aureum", true)[0].Text);
                 Assert.Single(c.Controls.Find("nav_aureum_ai", true));
                 Assert.Single(c.Controls.Find("nav_aureum_voter", true));
             }

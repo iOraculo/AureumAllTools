@@ -487,7 +487,7 @@ namespace _4RTools.Forms
                 this.panelSidebar.Controls.Add(lblGroupManagement);
 
                 y = 304;
-                AddSidebarButton("aureum", "Aureum Hub", SidebarIconKind.AureumHub, ref y);
+                AddSidebarButton("aureum", "AureumCollection", SidebarIconKind.AureumHub, ref y);
                 AddSidebarButton("aureum_ai", "AureumAI", SidebarIconKind.AureumAI, ref y);
                 AddSidebarButton("aureum_voter", "Auto-Voter", SidebarIconKind.AureumVoter, ref y);
                 AddSidebarButton("profiles", "Profiles", SidebarIconKind.Profiles, ref y);

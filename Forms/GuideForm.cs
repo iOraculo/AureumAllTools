@@ -671,10 +671,10 @@ namespace _4RTools.Forms
                     Key = "aureum_hub",
                     BadgeSymbol = "★",
                     AccentColor = Color.FromArgb(234, 179, 8),
-                    TitlePt = "11. Aureum Hub (Cartas & Mapas)",
+                    TitlePt = "11. AureumCollection (Cartas & Mapas)",
                     TaglinePt = "Rastreador completo de Coleção de Cartas (28) e Mapas (311) do AureumRO",
                     TipPt = "★ Dica: na aba Mapas, clique em 'Mapa atual' para localizar instantaneamente o mapa em que seu personagem está e ver os drops necessários!",
-                    TitleEn = "11. Aureum Hub (Cards & Maps)",
+                    TitleEn = "11. AureumCollection (Cards & Maps)",
                     TaglineEn = "Complete AureumRO Card Collection (28) and Map Collection (311) tracker",
                     TipEn = "★ Tip: in the Maps tab, click 'Current map' to jump straight to your character's live map and inspect required drops!",
                     Steps = new List<GuideStepData>
@@ -682,9 +682,9 @@ namespace _4RTools.Forms
                         new GuideStepData
                         {
                             HeadingPt = "▸ Coleção de Cartas (28 Coleções / 140 Cartas)",
-                            DescPt = "Filtre por categoria ou busca e clique em cada carta para marcar/tachar as que você já tem, com botão rápido '/navi Colecionador'.",
+                            DescPt = "Filtre por categoria, status ou busca e clique em cada carta para marcar/tachar as que você já tem.",
                             HeadingEn = "▸ Card Collection (28 Collections / 140 Cards)",
-                            DescEn = "Filter by category or search and click any card to mark it collected with strikethrough, plus a quick '/navi Card Collector' button."
+                            DescEn = "Filter by category, status, or search and click any card to mark it collected with strikethrough."
                         },
                         new GuideStepData
                         {

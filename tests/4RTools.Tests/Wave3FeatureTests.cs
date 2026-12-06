@@ -1905,6 +1905,7 @@ namespace _4RTools.Tests
                 Assert.Equal(28, hub.VisibleCardCollectionCount);
                 Assert.Empty(hub.Controls.Find("panelAureumVote", true));
                 Assert.Empty(hub.Controls.Find("btnAureumSubVote", true));
+                Assert.Empty(hub.Controls.Find("btnCopyCardNpc", true));
 
                 // Click Poring card in collection #01 -> strikes through & persists!
                 System.Windows.Forms.Control[] poringBtns = hub.Controls.Find("btnCard_01_4001", true);
